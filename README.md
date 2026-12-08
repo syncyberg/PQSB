@@ -327,6 +327,22 @@ refinement, a random-oracle property of concrete SHA256, or quantum security.
 See [the P12 scope](lean/README.md#exact-signing-support-and-lazy-sha-simulation)
 and [verification record](verification/p12.json).
 
+P13 instantiates the literal upstream `Simulatable` interface for a guarded
+source search at all four supported levels, with loss below `1 + 2^-117`.
+The simulator obtains the actual eight root and three tag replies and samples
+its complete challenge using only disclosed roots. It never reads the hidden
+scalar vector. The larger payload space permits arbitrary forged tag choices;
+honest first-plan behavior does not restrict that adversarial space.
+
+The source arrangement counter is also proved exactly equal to the capped
+upstream count. Its accepted assignment family is proved nonempty. Fixed fresh
+nonce-table first-success simulation retains the full released word block.
+Guard failure is charged unconditionally in the ideal generated-key experiment.
+The production setup refinement, actual puzzle checker, `ForgerBound`, adaptive shared-hash game,
+native implementation refinement and quantum scope remain explicit boundaries.
+See [the P13 scope](lean/README.md#literal-signing-simulation-with-general-payloads)
+and [verification record](verification/p13.json).
+
 The [formalization overview](lean/README.md) states the exact proof boundary and
 remaining assumptions. These results improve proof coverage and model consistency;
 they do not constitute a complete PQSB security proof or a performance improvement.
