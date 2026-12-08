@@ -445,6 +445,18 @@ continuation still need a joint coupling. The final protocol bound and native
 refinement remain open. See [the P19 scope](lean/README.md#charged-verification-and-physical-signing-addresses)
 and [verification record](verification/p19.json).
 
+P20 derives accepted-prefix counting data from the actual generated-key/raw
+execution: original acceptance, Prepared/UTXO binding, queried collision
+witnesses, trace metadata and one completion share the same final cache.
+Private-coin raw-table reductions retain full observations and explicit
+birthday/causal charges. Ordered signing-query labels reconstruct the hidden
+post-signing routing state without replaying failed attempts. A lossless table
+law combines the fresh post completion with the original pre-observation.
+The remaining counting composition must handle the adaptively chosen released
+block, particularly targets queried before signing; the fixed-block theorem
+alone does not justify that step. See [the P20 scope](lean/README.md#whole-execution-completion-and-post-signing-routing)
+and [verification record](verification/p20.json).
+
 ## Upstream gaps and what P0 closes
 
 This comparison is against the pinned commit, not every version of upstream.

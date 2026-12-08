@@ -128,3 +128,15 @@ import PQSBImprove.Security.SourceComponentLocality
 import PQSBImprove.Security.SourceScan
 import PQSBImprove.Security.SourceSigningPrephase
 import PQSBImprove.Security.WitnessTypeExtraction
+import PQSBImprove.Security.GeneratedAcceptedPrefix
+import PQSBImprove.Security.GeneratedRecovered
+import PQSBImprove.Security.PostRouting
+import PQSBImprove.Security.PrivateRawReduction
+import PQSBImprove.Security.PrivateRawSpend
+import PQSBImprove.Security.RawAcceptedPrefix
+import PQSBImprove.Security.RawCheckedMetadata
+import PQSBImprove.Security.RawTableReduction
+import PQSBImprove.Security.SigningPatchTable
+import PQSBImprove.Security.SourcePostRouting
+import PQSBImprove.Security.SourceScanOrder
+import PQSBImprove.Security.SourceScanTrace
