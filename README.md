@@ -434,6 +434,17 @@ their final joint composition and native refinement remain open. See
 [the P18 scope](lean/README.md#complete-signing-observations-and-concrete-completion-data)
 and [verification record](verification/p18.json).
 
+P19 compiles the actual reference verifier into charged shared SHA/RIPEMD
+queries, including raw parsing, UTXO-associated context, both P2WSH hashes and
+the actual witness script. It proves full execution equality and computes the
+accepted trace/address metadata from original witness bytes. Actual CLI
+component prereads yield nonce labels independent of future challenge answers;
+the physical scan return and an enriched prephase comparison are also proved.
+The hidden cache left by rejected signing attempts and its post-signing
+continuation still need a joint coupling. The final protocol bound and native
+refinement remain open. See [the P19 scope](lean/README.md#charged-verification-and-physical-signing-addresses)
+and [verification record](verification/p19.json).
+
 ## Upstream gaps and what P0 closes
 
 This comparison is against the pinned commit, not every version of upstream.
