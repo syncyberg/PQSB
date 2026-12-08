@@ -21,9 +21,10 @@ theorems. It is not imported by this extension, and no theorem here instantiates
 `Introspection.Script.Construction.unforgeable`. The current bridge binds the
 complete Script's openings to a pool-model result and derives `ECV` facts using
 our message construction and explicit ECDSA operations. P6 supplies concrete
-secp256k1 points and key decoding. Hash implementation correspondence,
-transaction-context correspondence, and security-game composition remain separate
-obligations.
+secp256k1 points and key decoding. P7 derives the context from serialized bytes
+and a UTXO lookup, supplies concrete hash reference algorithms, authenticates
+original occurrence indices, and instantiates upstream curve-counting predicates.
+Native implementation correspondence and security-game composition remain open.
 
 Our Lean package is not distributed as a patch to upstream. The separate
 [Python patch](../patches/pick-roll-number-limit.patch) changes the interpreter's
@@ -477,6 +478,105 @@ verify SHA/RIPEMD, universally relate Core to Lean, or replace the group-order
 proof. Complete PQSB runtime fixtures remain synthetic. Module replays still use
 imported environments, and the kernel TCB is unchanged.
 
+## Raw transaction soundness and counting
+
+P7's top theorem is
+[`Transaction.concrete_spend_counted`](PQSBImprove/Transaction/CountingSoundness.lean).
+Its acceptance premise is the executable `verifyConcrete` checker on raw bytes,
+an input index, and a supplied UTXO snapshot. It does not assume Core acceptance,
+a caller-chosen BIP143 amount, correct verifier behavior, or the desired conclusion.
+
+The proof chain is:
+
+1. `Transaction.decode_iff_serialization` proves that successful
+   decoding is exactly well-formed canonical serialization. `decode_bytes` and
+   `serialization_injective` prove completeness and uniqueness. Noncanonical
+   CompactSize, unknown witness flags, superfluous empty witness serialization,
+   truncation, and trailing bytes are rejected by the reference parser.
+2. `Transaction.Context` proves complete 36-byte outpoint matching. `Prepared`
+   derives the amount from that coin, input and witness from the same decoded
+   transaction/index, and the BIP143 transaction projection from those bytes.
+   The snapshot is a list with first-match lookup: its authenticity, uniqueness,
+   and unspentness are not established by this local spending theorem.
+3. `Transaction.Witness` proves wire-order reversal and last-element witness-script
+   extraction, empty native scriptSig, exact P2WSH locking-program matching, and
+   envelope limits. Equality of script hashes yields either equality of the
+   scripts or an explicit SHA256 collision; global hash injectivity is never used.
+4. `Hash` defines executable SHA256, SHA256d, RIPEMD160, HASH160 and script hashes.
+   Padding, endian conversion, block partitioning, SHA schedule recurrence, round
+   and block traces, and digest widths have kernel proofs. The raw transaction
+   size and script/witness limits imply the standard hash length domains used by
+   the spending path. These are reference-algorithm proofs, not a universal
+   equivalence theorem for Core's optimized native implementations.
+5. `WitnessTrace.Valid` retains the full P6 conclusion on one common trace:
+   selection execution, actual frames, all 33 concrete ECV checks, scalar ranges,
+   DER bounds, separator contexts, ordinary signature, and original witness binding.
+   `Segwit.Resources` proves exactly 201 non-push opcodes and a 188-item positive
+   growth budget. Every successful prefix from 44 bounded witness items has at
+   most 232 stack items, with all item lengths at most 520 bytes.
+6. The lock's `ReferenceOpening` values fix strict parsed scalar ranges, the
+   upstream special r coordinate, and SIGHASH_ALL. Indexed selection runs over
+   `Fin 113`, so repeated commitment values do not require a `Nodup` hypothesis.
+   Opening/tag authentication either identifies the selected reference bytes and
+   SHA256 tags, or exposes an explicit HASH160/RIPEMD160 collision. Short signatures
+   retain their own original hash-type bytes; they are not restricted to ALL.
+7. `Curve.Fibers` proves the concrete two/four reduced-x fibers and threshold
+   facts. `Curve.Counting` instantiates upstream Lemma 1 and the tagged theorem.
+   The actual nine-message tuple belongs to their predicate for the same frames,
+   original indices, and separator contexts. No curve-counting premise is supplied
+   by the caller.
+
+`WitnessTrace.PriorOutcome` quantifies over arbitrary fixed prior opening/tag
+sets. It either exhibits an undisclosed original occurrence or gives membership
+in a union over the prior set's eight-element subsets, with the corresponding
+cardinality bound. When at most eight openings were disclosed, injectivity forces
+the selected opening set to equal the prior set. A coarse arrangement count is
+`8! * 3! = 241920` for eight openings and three tags; the paper's preferred
+multiplicity one is not assumed universally. Conditional integer certificates
+give 46/54/62/70-bit counting bounds for this coarse count and independent uniform
+field challenges. They are not concrete-SHA or adaptive-forgery security levels.
+
+`Sighash.Separation` proves that all nine actual script contexts are different
+and that the `(gate context, hash-type byte)` pairs inject into BIP143 preimage
+bytes, even across different transactions and component hash functions for the
+script/hash-type recovery facts. This does not prove that their hash outputs are
+different or independent. `Curve.DigestSampling` proves the exact one/two fibers
+of uniform 256-bit words reduced modulo the scalar order. For any event on nine
+independent words, its probability differs from the uniform-field experiment by
+at most `9 * (2^256 - n) / 2^256 < 2^-123`. This is a finite sampling theorem;
+concrete SHA256 output uniformity is not assumed or proved by it.
+
+The selected-set conclusion and every count hold with the alternative hash-type
+tables fixed. Those tables depend on the transaction. Turning this into a security
+bound requires an oracle/query argument, including the distribution of 256-bit
+digests reduced modulo the scalar order. Prior index knowledge is also stronger
+than value reuse: duplicate roots or colliding intermediates can let upstream's
+value-based hash-chain malleability relation reuse a value at another occurrence.
+A collision-conditioned or index-preserving reduction is still needed.
+
+The [P7 record](../verification/p7.json) records exact proof, audit, replay, and
+test evidence. Native hash/parser/spending comparisons are finite validation.
+Neither these tests nor the universal reference-model theorems prove the
+Core C++/libsecp256k1 or Python-generator correspondence.
+
+The complete imported P7 axiom audit covers 1,166 theorem constants. All 24 new
+proof modules pass individual `leanchecker` replays. The optional namespace-wide
+batch command crashed in the checker's native name lookup, including retries
+with one worker and a larger stack; this is recorded as a failed tool run, not a
+passing proof check. The umbrella module only imports the individually checked
+modules. Normal builds and the full axiom audit pass without disabling checks.
+
+Validation includes 2,164 Lean hash checks, 514 padding checks, 2,164 native hash
+comparisons, 2,277 transaction/spending Lean requests, 1,237 native parser
+comparisons, and 810 concrete native-P2WSH comparisons, all with zero mismatches.
+The P2WSH cases cover every hash-type byte and use the concrete Lean hash/curve
+implementations; they are distinct from a complete honest PQSB signing fixture.
+The parser oracle uses flags zero and the dedicated deserialize/index/size error
+code, ignoring the script Boolean; the spending oracle uses
+`VERIFY_ALL_PRE_TAPROOT` without relay-policy flags.
+`tests/transactions.py` builds the `TransactionRunner` executable for reproducible
+native execution; its speedup changes only the test execution path.
+
 ## What was missing upstream and what is now proved
 
 Upstream `MultiPins113.lean`, in its `StackLayout` introduction, explicitly leaves
@@ -510,24 +610,25 @@ no unexpected logical axioms were used; it does not remove any of these premises
 | ID | Boundary and evidence | Current status and closure obligation |
 | --- | --- | --- |
 | T1 | Concrete codec in [ScriptNum.lean](PQSBImprove/ScriptNum.lean) | Closed inside the Lean model: `decode_encode` holds for every integer; numeric reads enforce four bytes, negative zero is decoded as zero, and arithmetic may produce a five-byte result which a later numeric read rejects. `decodeOne_encoded` proves literal-push correspondence for the template range. Core C++ equivalence remains T5. |
-| T2 | `hashSize` and [ParsedCrypto.lean](PQSBImprove/Encoding/ParsedCrypto.lean) | P0–P3 require twenty-byte outputs explicitly. P4 derives that length from `Backend.hash : Bool → Bytes → Fin 20 → UInt8`. Concrete SHA/RIPEMD implementation correspondence remains open. No hash injectivity, collision resistance, or preimage resistance is assumed by the structural result. |
+| T2 | Concrete hash algorithms in [Hash/Algorithms.lean](PQSBImprove/Hash/Algorithms.lean) | P7 removes hash oracles from the raw-byte checker: SHA256, SHA256d, RIPEMD160 and HASH160 are executable Lean algorithms with padding, schedule and trace proofs. Standard length domains follow from spending limits. The FIPS/design-spec interpretation and universal Core C++ equivalence are separate obligations. Collision branches are explicit; resistance is not assumed by the deterministic theorem. |
 | T3 | Key length, [PublicKey.lean](PQSBImprove/Encoding/PublicKey.lean), and [DecodeProofs.lean](PQSBImprove/Curve/DecodeProofs.lean) | P4 proves 33/65-byte envelope length. P6 proves exact in-range coordinate interpretation, compressed/full/hybrid decoder soundness and completeness, and nonzero curve-point construction. Universal correspondence to Core's C parser remains open; direct native-parser differential tests are finite evidence. |
-| T4 | Commitment loading in [CommitmentLoading.lean](PQSBImprove/CommitmentLoading.lean) | `loaded_prefix_refines` derives the entry stack by executing pushes for arbitrary `Fin 113 → Fin 20 → UInt8` inputs. Pool size and item length follow from the typed construction; preloaded-stack layout is no longer a premise. Mapping actual generator inputs to this typed construction remains T6. Pool uniqueness is still required only for the entry-model corollary. |
-| T5 | Executable bytes to `Eval` and [complete-script ECV soundness](PQSBImprove/Segwit/ECDSASoundness.lean) | Proved inside Lean for the fixed construction and stated interpretation. Core acceptance to Lean execution remains open, including flags, resource limits, concrete crypto, and transaction/UTXO association. P5's caller-supplied context is not derived from raw transaction bytes or the P2WSH script hash. Unsupported opcodes fail. This is conditional soundness, not completeness or honest-signing correctness. |
+| T4 | Commitment loading and original occurrence indices | Loading is proved for arbitrary typed pools. P7 lifts the same depth transcript to unique `Fin 113` labels and authenticates openings/tags against their selected reference occurrences or exhibits collisions. Repeated commitment values are allowed. Only the older entry-model corollary needs value uniqueness. Python-generator correspondence remains T6. |
+| T5 | [Raw transaction soundness](PQSBImprove/Transaction/CountingSoundness.lean) and [resource bounds](PQSBImprove/Segwit/Resources.lean) | P7 composes canonical raw parsing, outpoint/amount/witness association, native P2WSH binding, concrete hashes/curve, all 33 ECV facts and indexed counting. Script, opcode, stack and element limits are proved for the fixed construction. Universal Core acceptance to reference execution is unproved, including flags and optimized native cryptography. Unsupported reference opcodes fail. Honest-signing completeness is separate. |
 | T6 | [Source fixtures](../scripts/p0/check_source.py), [full-script tests](../tests/segwit.py), and [encoding tests](../tests/encoding.py) | Lean proves generic encoding/decoding, loading, and DER/key structural properties. Finite fixtures compare Python/Lean bytes and Core behavior. Python, extraction, test runners, and the native verifier remain external evidence. Universal Python-generator and Core correspondence are unproved. Synthetic crypto carries no cryptographic assurance. |
-| T7 | Upstream algebra and abstract security models | P6 supplies the concrete curve group, generator, coordinate map, decoder, and all 33 `ECV` facts, retaining `derLen`/`pairsD`. Both generator order and full group cardinality are proved. Hash implementations and `PQSB.CurveData` reduced-x fibers/counting/threshold facts remain uninstantiated, as do `ForgerBound`/`Simulatable` and complete composition. Base-scheme, random-oracle, signing-distribution, and adversary assumptions still need justification. |
+| T7 | Concrete counting and abstract security composition | P7 fully instantiates `CurveData`, reduced-x fibers, special-r/threshold facts and the upstream tagged count. The same accepted transcript satisfies the counted predicate, with explicit fixed-prior sets and undisclosed-index events. `ForgerBound`, `Simulatable`, hash-chain knowledge/collision reductions, oracle/query distributions, signing distribution and retry assumptions remain uninstantiated. A fixed-table cardinality bound is not an adaptive security theorem. |
 | T8 | Lean 4.36.0, imported environments, audits, and module replays | Trust remains in the kernel and its standard axioms `propext`, `Classical.choice`, and `Quot.sound`, along with the toolchain/artifacts used to check them. Individual `leanchecker` replays use imported environments; they are not a second independent kernel implementation or a fresh replay of every dependency. A Git pin fixes provenance, not correctness. |
-| T9 | Selection-to-gate binding in [full_script_bound](PQSBImprove/Segwit/Binding.lean) | Closed inside Lean for the fixed construction: every gate opening is the same original witness byte string and hashes to its selected `es i`; each original tag input hashes to its selected `ts g`. The proof derives all pool hits, exact witness-suffix actions, and the 44-item length. No honest-layout, distinctness, or hash-injectivity premise is added. Concrete hashes and external implementation correspondence remain T2/T5/T6. |
+| T9 | Positional authentication in [TagProvenance.lean](PQSBImprove/Segwit/TagProvenance.lean) | Each actual opening/tag is bound to the same selected original occurrence. P7 turns concrete hash equality into exact reference-byte provenance or an explicit collision; no value distinctness premise is added. Duplicate values still matter for the separate security-game mapping from value-based malleability to prior index knowledge. |
 | T10 | Concrete primes and group order in [Primality.lean](PQSBImprove/ECDSA/Primality.lean), [Field.lean](PQSBImprove/Curve/Field.lean), and [Cardinality.lean](PQSBImprove/Curve/Cardinality.lean) | Closed inside Lean: both coordinate/scalar primes, the generator order, whole curve-group cardinality, scalar module, and generator bijection are proved. No external primality, cofactor, order, or Hasse premise is used. Refinement of optimized native arithmetic remains T5/T6. |
+| T11 | UTXO snapshot and ledger state | Complete outpoint matching, first-match lookup, selected amount and witness association are proved. The supplied snapshot is not proved authentic, unique, unspent, or connected to a valid chain. Monetary, transaction-wide and block validity checks are not part of this local spending checker. |
 
-The meaningful claim today is: **given the stated interfaces and acceptance of
-our complete fixed script, the pool model returns the same selected commitments,
-and all eight gate frames plus the ordinary signature satisfy the exact verifier
-calls and stack conditions, with each opening and tag input bound to its selected
-commitment; P6 also derives parsed scalar ranges, upstream DER length bounds,
-and all 33 `ECV` facts using modeled BIP143 messages and concrete secp256k1
-operations and decoding.** This is not arbitrary real Bitcoin transaction
-acceptance, complete protocol soundness, full unforgeability, or quantum security.
+The current deterministic claim is: **acceptance by the concrete raw-byte reference
+checker either exposes an explicit commitment/script hash collision or yields one
+complete authenticated transcript satisfying upstream's concrete-curve counting
+predicate.** The transcript includes all 33 ECV facts, exact DER constraints,
+separator/hash-type messages, ordinary signature, and selected original indices.
+Arbitrary prior disclosure sets yield a counted case or an undisclosed-index event.
+This is not a theorem about arbitrary Core acceptance, full unforgeability, or
+quantum security.
 
 ## Explicit interfaces and remaining work
 
@@ -537,12 +638,11 @@ explicit premises. The number codec is concrete and its round trip is proved.
 This is not a verification of the Python compiler,
 Bitcoin Core's parser or cryptographic implementation, or the complete PQSB security game.
 
-The next boundary is hash/context and external implementation correspondence.
-DER/key parsing, concrete curve interpretation, numeric DER bounds, BIP143
-construction, ECDSA-to-`ECV`, opening/tag correspondence, gate control flow,
-suffix contexts, and final stack conditions compose inside the P6 Lean model. Instantiating the
-abstract security game, matching the signer's
-nonce distribution, quantum-query security, and other schedules remain separate work.
+External implementation correspondence and security-game composition are the next
+boundaries. Raw transaction association, concrete hashes, DER/key parsing, concrete
+curve interpretation/counting, BIP143, positional provenance and execution now
+compose in the P7 reference model. The signer's nonce/search distribution, uncapped
+retries, quantum queries, and other schedules remain distinct obligations.
 The [upstream proof overview](https://github.com/EspressoSystems/PQSB/blob/3580b122962cca4089b92ae11cbd0ab1791682c5/pqsb-lean/README.md) documents its own
 baseline coverage and gaps.
 
@@ -555,18 +655,18 @@ distribution, addressing the uncapped limit, and treating quantum queries are
 separate obligations. The upstream Monte Carlo acceptance/work estimates and
 other schedules are not upgraded to formal certificates by this extension.
 
-Full soundness is the next acceptance criterion: every accepted spend of the fixed
-construction must supply the same authenticated openings and positions, all required
-`ECV` facts under the correct transaction messages, DER length constraints, and the
-final stack/ordinary-signature condition. An existential pool run alone does not meet
-that criterion. Prioritize these obligations in this order:
+Full external soundness remains the acceptance criterion. The current reference
+checker has the required transcript conclusion, but it is not yet connected by a
+universal refinement theorem to the pinned Core C++ verifier or Python generator.
+Continue with these explicit obligations:
 
-1. Connect hash implementations and the supplied BIP143 context to actual
-   transaction bytes, spent outputs/amounts, and P2WSH script binding.
-2. Prove or explicitly delimit the Core-to-Lean and Python-generator correspondence.
-3. Instantiate upstream `CurveData` and the abstract security construction, and
-   compose its bounds for a fixed parameter set, stating cryptographic and
-   distributional premises.
+1. Prove implementation correspondence for the exact generator, interpreter and
+   cryptographic call paths, keeping source/ABI/compiler trust visible.
+2. Connect value-based hash-chain malleability to the indexed prior-disclosure
+   cases, accounting for duplicate values and collisions rather than assuming
+   prior index knowledge from script acceptance.
+3. Instantiate `ForgerBound` and `Simulatable` with the actual transaction/hash
+   queries, distributions and retry model, then compose the classical bound.
 
 No premise may simply restate the target soundness theorem. Core alignment,
 cryptographic assumptions, protocol soundness, and unforgeability must stay distinct.
@@ -576,8 +676,10 @@ The baseline audits covered 825 PQSB theorem constants and 1,064 Introspection
 theorem constants. Generated auxiliary theorem declarations are included.
 The P0 extension had 170 audited theorem constants, P1 had 285, and P2 had 432.
 P3 had 511 audited theorem constants, P4 had 572, and P5 had 684.
-P6 has 759, including generated auxiliary declarations. All eight new modules
+P6 had 759, including generated auxiliary declarations. All eight P6 modules
 passed individual kernel replay; results are recorded in `verification/p6.json`.
+P7 has 1,166 audited theorem constants and 24 passing individual module replays;
+its failed namespace-batch tool run is recorded separately in `verification/p7.json`.
 All audited dependencies are limited to
 `propext`, `Classical.choice`, and `Quot.sound`. Individual `leanchecker` replays use
 the imported environments; they are not independent kernel implementations or
@@ -587,5 +689,6 @@ fresh replays of all dependencies. Historical milestone records remain in
 [`verification/p2.json`](../verification/p2.json),
 [`verification/p3.json`](../verification/p3.json),
 [`verification/p4.json`](../verification/p4.json), and
-[`verification/p5.json`](../verification/p5.json); this continuation is recorded in
-[`verification/p6.json`](../verification/p6.json).
+[`verification/p5.json`](../verification/p5.json), and
+[`verification/p6.json`](../verification/p6.json); this continuation is recorded in
+[`verification/p7.json`](../verification/p7.json).

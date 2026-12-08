@@ -1,0 +1,557 @@
+{
+  "milestone": "P7 concrete raw-transaction soundness, indexed provenance, and counting",
+  "full_protocol_soundness_proved": false,
+  "concrete_reference_raw_spend_to_counted_predicate_proved": true,
+  "upstream_repository": "https://github.com/EspressoSystems/PQSB",
+  "upstream_commit": "3580b122962cca4089b92ae11cbd0ab1791682c5",
+  "upstream_source_modified": false,
+  "toolchain": "Lean 4.36.0; unchanged pinned dependency manifests",
+  "scope": {
+    "commitments": 113,
+    "schedule": "AllBlCllllf",
+    "joins": "422",
+    "first_gate_limits": [
+      55,
+      56,
+      57,
+      58
+    ],
+    "gate_frames": 8,
+    "signature_checks": 33,
+    "witness_items": 44,
+    "wire_witness_items_including_script": 45
+  },
+  "top_theorem": "PQSBImprove.Transaction.concrete_spend_counted",
+  "acceptance_scope": "Executable verifyConcrete on canonical raw transaction bytes, selected input, supplied UTXO snapshot, reference-opening pool and final key. No theorem starts from arbitrary Bitcoin Core acceptance.",
+  "conclusion": "One Prepared transaction and the same full execution trace; exact UTXO amount/outpoint/witness association; P2WSH binding or SHA256 collision; all 33 ECV, DER and position facts; original unique selection indices; exact reference openings/tags or HASH160/RIPEMD160 collision; membership in the concrete upstream counted predicate; arbitrary fixed-prior sets yield a counted union case or an undisclosed-index event.",
+  "parameters": {
+    "reference_openings": "113 strict encoded signatures with bounded scalars, fixed upstream secpR and SIGHASH_ALL; all pool commitments are HASH160 of these bytes",
+    "short_signatures": "Original arbitrary UInt8 hash type retained, including undefined base modes",
+    "final_key": "At most 75 bytes as template input; successful concrete key parsing derives SEC encoding",
+    "utxo_snapshot": "Caller-supplied list; exact 36-byte outpoint first-match lookup; authenticity, uniqueness, unspentness and chain validation outside scope"
+  },
+  "proved": {
+    "parser": [
+      "decode_iff_serialization",
+      "decode_bytes",
+      "serialization_injective",
+      "decoded_witness_count",
+      "decoded_witnessAt",
+      "RawTransaction.toSighash_serializable"
+    ],
+    "hashes": "Executable SHA256/SHA256d/RIPEMD160/HASH160 reference algorithms; endian/padding recovery, injective bounded padding, full block partition, SHA schedule and round/block trace theorems; prepared transaction hash length domains",
+    "curve": "Concrete CurveData, two/four reduced-x fibers, half-generator special r and threshold facts; upstream lemma1_secp/tagged_secp instantiated without caller curve premises",
+    "provenance": "Same depth transcript lifts to distinct Fin 113 occurrences without value Nodup; actual opening/tag equality to selected references or explicit collisions",
+    "resources": {
+      "nonpush_opcodes": 201,
+      "positive_stack_growth_budget": 188,
+      "successful_prefix_stack_bound": 232,
+      "element_byte_bound": 520,
+      "script_byte_bound_strict": 10000
+    },
+    "preimages": "All nine actual script contexts distinct; all context/hash-type pairs inject into BIP143 preimages; no digest inequality or independence inferred",
+    "disclosure": "Fixed prior sets explicit; arbitrary prior openings counted by union over every eight-element subset; undisclosed-index event retained",
+    "multiplicity": "Universal coarse eight-opening/three-tag arrangement count 241920; multiplicity one not assumed",
+    "coarse_uniform_field_certificates_bits": [
+      46,
+      54,
+      62,
+      70
+    ],
+    "scalar_sampling": "Exact one/two preimages of 256-bit reduction; any nine-coordinate event differs from uniform field experiment by at most 9 *(2^256-n)/2^256<2^-123; no SHA randomness claim"
+  },
+  "axiom_audit": {
+    "theorem_constants": 1166,
+    "allowed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "new_axioms": false,
+    "sorry_used": false,
+    "native_decide_used": false,
+    "kernel_checks_disabled": false,
+    "includes_generated_auxiliary_declarations": true
+  },
+  "kernel_replay": [
+    {
+      "module": "PQSBImprove.Curve.Counting",
+      "exit_code": 0,
+      "seconds": 6.421,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Curve.Counting"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Curve.DigestSampling",
+      "exit_code": 0,
+      "seconds": 5.098,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Curve.DigestSampling"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Curve.DisclosureBounds",
+      "exit_code": 0,
+      "seconds": 5.365,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Curve.DisclosureBounds"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Curve.Fibers",
+      "exit_code": 0,
+      "seconds": 29.43,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Curve.Fibers"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Hash.Algorithms",
+      "exit_code": 0,
+      "seconds": 14.406,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Hash.Algorithms"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Hash.Common",
+      "exit_code": 0,
+      "seconds": 9.159,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Hash.Common"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Hash.RIPEMD160",
+      "exit_code": 0,
+      "seconds": 9.268,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Hash.RIPEMD160"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Hash.SHA256",
+      "exit_code": 0,
+      "seconds": 9.141,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Hash.SHA256"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Hash.TransactionDomains",
+      "exit_code": 0,
+      "seconds": 10.649,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Hash.TransactionDomains"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Segwit.ArrangementBridge",
+      "exit_code": 0,
+      "seconds": 5.758,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Segwit.ArrangementBridge"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Segwit.CountingBridge",
+      "exit_code": 0,
+      "seconds": 6.442,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Segwit.CountingBridge"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Segwit.Disclosure",
+      "exit_code": 0,
+      "seconds": 5.055,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Segwit.Disclosure"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Segwit.OpeningProvenance",
+      "exit_code": 0,
+      "seconds": 6.456,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Segwit.OpeningProvenance"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Segwit.Resources",
+      "exit_code": 0,
+      "seconds": 7.81,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Segwit.Resources"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Segwit.TagProvenance",
+      "exit_code": 0,
+      "seconds": 6.43,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Segwit.TagProvenance"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Sighash.Separation",
+      "exit_code": 0,
+      "seconds": 7.807,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Sighash.Separation"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Transaction.Context",
+      "exit_code": 0,
+      "seconds": 7.346,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Transaction.Context"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Transaction.CountingSoundness",
+      "exit_code": 0,
+      "seconds": 7.312,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Transaction.CountingSoundness"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Transaction.Decode",
+      "exit_code": 0,
+      "seconds": 6.86,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Transaction.Decode"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Transaction.Reader",
+      "exit_code": 0,
+      "seconds": 6.866,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Transaction.Reader"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Transaction.Serialization",
+      "exit_code": 0,
+      "seconds": 7.276,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Transaction.Serialization"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Transaction.Soundness",
+      "exit_code": 0,
+      "seconds": 7.523,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Transaction.Soundness"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Transaction.Spend",
+      "exit_code": 0,
+      "seconds": 6.973,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Transaction.Spend"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Transaction.Witness",
+      "exit_code": 0,
+      "seconds": 7.111,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Transaction.Witness"
+      ]
+    }
+  ],
+  "kernel_replay_limit": "Individual modules replay new declarations using imported environments; this is neither an independent kernel nor a fresh replay of every dependency.",
+  "batch_replay_diagnostic": {
+    "command": [
+      "lake",
+      "env",
+      "leanchecker",
+      "PQSBImprove"
+    ],
+    "exit_code": 139,
+    "passed": false,
+    "single_thread_retry_exit_code": 139,
+    "larger_stack_retry_exit_code": 139,
+    "observation": "The prefix command schedules all matching modules in one process and crashed in lean_name_eq / Lean.findOLean; no proof-rejection diagnostic. Every one of the24 new proof modules passes in a separate process. The umbrella source has imports and no proof declarations."
+  },
+  "validation": {
+    "hashes": {
+      "hash_messages": 541,
+      "algorithms_per_message": 4,
+      "lean_hash_checks": 2164,
+      "lean_padding_checks": 514,
+      "lean_requests": 798,
+      "native_hash_checks": 2164,
+      "known_vector_messages": 3,
+      "maximum_message_bytes": 1000000,
+      "mismatches": 0,
+      "failures": [],
+      "native_failures": [],
+      "native_reference": "Pinned bitcoinconsensus 0.106.0+26.0 portable Core SHA256/RIPEMD160 with split writes",
+      "scope": "Finite reference-algorithm, padding and native-streaming comparisons; no universal native refinement or cryptographic resistance claim"
+    },
+    "transactions": {
+      "counts": {
+        "valid_wire": 77,
+        "invalid_wire": 1160,
+        "prepared": 62,
+        "prepare_rejection": 168,
+        "upstream_serialization": 77
+      },
+      "lean_requests": 2277,
+      "core_parser_requests": 1237,
+      "lean_execution": "Lake-compiled TransactionRunner executable",
+      "concrete_spend_categories": {
+        "all_hash_types": 256,
+        "wrong_amount": 256,
+        "output_mutation": 256,
+        "wrong_index": 4,
+        "nonempty_script_sig": 1,
+        "wrong_script_hash": 1,
+        "missing_witness": 1,
+        "wire_order": 1,
+        "oversized_item": 1,
+        "unclean_stack": 1,
+        "missing_single_output": 16,
+        "code_separator": 16
+      },
+      "core_spend_requests": 810,
+      "mismatches": 0,
+      "failures": [],
+      "core_failures": [],
+      "core_spend_failures": [],
+      "core_oracle": "Dedicated deserialize/index/size error code; script result is ignored; flags=0",
+      "scope": "Exact wire fields and UTXO association plus concrete SHA256/BIP143/secp256k1/P2WSH individual spends; finite Core evidence, not universal refinement or full PQSB witnesses"
+    },
+    "source_fixture_check_exit_code": 0,
+    "native_core_version": "bitcoinconsensus 0.106.0+26.0",
+    "limits": "Finite native comparisons are not universal implementation refinement. Concrete P2WSH fixtures use real hashes/ECDSA; full PQSB runtime witnesses remain synthetic in earlier suites. The corrected separator fixture uses supported OP_2DROP.",
+    "parser_flags": "0; dedicated deserialize/index/exact-size API error code; script Boolean ignored",
+    "spend_flags": "VERIFY_ALL_PRE_TAPROOT; no relay-policy flags"
+  },
+  "remaining_obligations": [
+    "Universal Core C++/native crypto and Python source/runtime correspondence",
+    "Independent standards-to-reference hash specification correspondence beyond the proved algorithm properties and finite vectors",
+    "UTXO snapshot/chain authenticity, uniqueness and unspentness",
+    "Literal hash-chain instance with heterogeneous 256/160-bit outputs and collision-conditioned value-to-index knowledge",
+    "Concrete signer/search/simulator; ForgerBound and Simulatable; actual oracle/query and signing distributions",
+    "Double-SHA oracle replacement and adaptive query conditioning; prior sets and alternative tables are fixed in the counting statement",
+    "Uncapped retry limit, other schedules and quantum-query security"
+  ],
+  "proof_sources_sha256": {
+    "lean/PQSBImprove.lean": "8717c21a5e72738c974017a43297ef06e58605b9cd2e0f93bd17864cda47cd00",
+    "lean/PQSBImprove/Bytecode.lean": "04bbdfe54b50ae837d2caf52d7ea500ba59c304977875b39f3f52e3599cc248a",
+    "lean/PQSBImprove/BytecodeSoundness.lean": "d6b0af3b1b30a0d7554f08a413d70f300a9fe8db39428e4dcaf838e3563553c9",
+    "lean/PQSBImprove/CommitmentLoading.lean": "cd8de12850fdee094e09185c5b06a65f269f5864ef7f63e077718fb37da020af",
+    "lean/PQSBImprove/Curve/Cardinality.lean": "2898474700cf81d8dccc716a8300406c072b3188bc6a83d2ad441422c391633e",
+    "lean/PQSBImprove/Curve/Counting.lean": "e0c4c9f688e23bbc36b5001f1ca44ff6a6951b34f143b4fe529eab747601041f",
+    "lean/PQSBImprove/Curve/Decode.lean": "0ea80d0f8d8ec8448bb825899102f537b8b0655fd42086d6313cca232876cca0",
+    "lean/PQSBImprove/Curve/DecodeProofs.lean": "ed23403a65ba0a02bcca5e8387dce6e0c126abd3bd6ec4a11d2ab7bc07c51ab2",
+    "lean/PQSBImprove/Curve/DigestSampling.lean": "dac34bd2a0effa5b0ba333668332b4d307881f5c282cbd386777ee714c6515c3",
+    "lean/PQSBImprove/Curve/DisclosureBounds.lean": "680103911bf086fadc6685885b6cedec28b6fad7d279602ff83928cd66cb52b3",
+    "lean/PQSBImprove/Curve/Fibers.lean": "3c646f12fb3d85222e287555f1b5141b703b9063e1fac2d0638106ccaae860ae",
+    "lean/PQSBImprove/Curve/Field.lean": "ba355cf31f0d031f41fad4aa17044d0cef9d5c686be960ce778b575867c08bb6",
+    "lean/PQSBImprove/Curve/GeneratorOrder.lean": "5e7869529dc93ea82d7ff3a6d5f8e2987fc3feb21b0435befebf6125dec28db8",
+    "lean/PQSBImprove/Curve/Point.lean": "f6c07049d1c137777788204d5f88229dad62b8e49ff4f891a4fb1076a7d27539",
+    "lean/PQSBImprove/Curve/Soundness.lean": "fd38f1c2aa90815e075ef8d5e7da64edd8811d797fc80330c6f0fd10e07a7c80",
+    "lean/PQSBImprove/ECDSA/Primality.lean": "5f9b2c070efac4b0bbeaae9acff4dcd51ce7f6284bcf945b5990da96bc094314",
+    "lean/PQSBImprove/ECDSA/Scalars.lean": "01b4227baabe5140e42cb4458e81ffd9cfbb3e8af565ed196ba8c5d612962510",
+    "lean/PQSBImprove/ECDSA/TransactionVerifier.lean": "0829d04348600e44a1f837c6d7b92821043d739c7ff1689f24ef759ef2e4547d",
+    "lean/PQSBImprove/ECDSA/Verify.lean": "fae150c04c1b016558ddda66a95fbb4743df596553eac6e838f9c7a4c435c535",
+    "lean/PQSBImprove/Encoding/BigEndian.lean": "8b198cb6a20febcba33c75825fe1497b97aa5b015021aa7610b5b21199bdaf02",
+    "lean/PQSBImprove/Encoding/DER.lean": "b148ac404a0b6e8217a7c94f97424620bb606f35e16950994c85ffd7aeb787d7",
+    "lean/PQSBImprove/Encoding/ParsedCrypto.lean": "9143c2d17e240d7437a76cb20687440b0d518a8151ff8a2a6629b2706075cd43",
+    "lean/PQSBImprove/Encoding/PublicKey.lean": "720e865eb9fb9595d107338f4abda3c76072dc156092b39de238e614258c8298",
+    "lean/PQSBImprove/Hash/Algorithms.lean": "c347649ed31f19d04d83ed6289e42ea175191f08cf5e5cca8a3bc2a4177a41b3",
+    "lean/PQSBImprove/Hash/Common.lean": "5e60d540774c59eb77aef0da50e30b72bcc9ed16f12398752d13a095576e88a8",
+    "lean/PQSBImprove/Hash/RIPEMD160.lean": "2cb15ab9d708bd931fcc3181b50b4553fd6c6f4af9fc6a8966f4de68cdc5a65f",
+    "lean/PQSBImprove/Hash/SHA256.lean": "d153c6b8f9060d4c1e09229b83482a4c8582b42bfd07e94d8150eb1c3edd523c",
+    "lean/PQSBImprove/Hash/TransactionDomains.lean": "e5dbb8f4f8052b0b161aa3c8d83d4cfef025dfd09dad0314cbea2e95fa6d384b",
+    "lean/PQSBImprove/PrefixCertificate.lean": "fdeeca4b3a1f76230ade23306788909c676c8dfc6daaa43a778692ee5bc1172d",
+    "lean/PQSBImprove/ScriptNum.lean": "cde68c5e73f95e9af286df5834a3bc83da604c3b16ac6ef9e6bbbb0d99a7c3ba",
+    "lean/PQSBImprove/Segwit/ArrangementBridge.lean": "a5c34119fe5802ba77f9d30a9123ce7d69d35afbc7a043e27785ce80af61c332",
+    "lean/PQSBImprove/Segwit/Binding.lean": "e30951716b7ab1ed3d2af99b1871dba9f795c179944fe0d984e06fc9bf91426a",
+    "lean/PQSBImprove/Segwit/Construction.lean": "1eeb5fe0aa58a6061a9c2059911e6b8ba40d77717d900076efa3148480b046cb",
+    "lean/PQSBImprove/Segwit/CountingBridge.lean": "51b7c108076a2979d0d5f032861d24d184e1fa3c9013ff1bf82113bdd6fae218",
+    "lean/PQSBImprove/Segwit/CurveSoundness.lean": "bf0ed099f2ff691f03a2bca20fd343a152757a1746cad843ef91ece25bdf9376",
+    "lean/PQSBImprove/Segwit/Disclosure.lean": "815b07aeff0186e63315a484f21fe89388cb895b00d808e4e4549e02de29e13b",
+    "lean/PQSBImprove/Segwit/ECDSASoundness.lean": "fa116bf2a5b7427417774019c1fa0663dbc6e6dc0dae76de5862b7fecb2a8dbe",
+    "lean/PQSBImprove/Segwit/Encoding.lean": "0365384477e55289ac6ea1a665f278e968989705fc4c46c4706a471acf062ca9",
+    "lean/PQSBImprove/Segwit/Gates.lean": "fbcf52590370fd5ec2398cedcd893c37c8f5c6d1aafeb9b2e0a09a9cd4bfd03f",
+    "lean/PQSBImprove/Segwit/Interpreter.lean": "e3e3f53cc69d54a7a1fdc569967a63f7e7f4ae01d12977b8839d39da6667ebb3",
+    "lean/PQSBImprove/Segwit/OpeningProvenance.lean": "b70c34d046a46093bb653a9cd8e6f9272adf6973196da13b6f3a0fda3c823450",
+    "lean/PQSBImprove/Segwit/ParsedSoundness.lean": "1ad6f4eb7d188ac5618d47dca445d8d106a9df380359807b2652523ba35f358e",
+    "lean/PQSBImprove/Segwit/Resources.lean": "43bddd9ab76f84656b9482bcbddbb966c2818cce3a6388d3fd7a87cb3485f497",
+    "lean/PQSBImprove/Segwit/Soundness.lean": "f0b59c77545fbe4808f658c51e53d724cc9304f6a11ebcb42f445ef5690e74be",
+    "lean/PQSBImprove/Segwit/SpendTail.lean": "0c79034a579a48435c94f5a9f2e40f647038419c8267ec54e6dbaef5f6aefff7",
+    "lean/PQSBImprove/Segwit/TagProvenance.lean": "61ef4c0968d33e7edd42877eded3429b37ded802d81f6ac3f95281e22a3b4493",
+    "lean/PQSBImprove/Selection/ModelBridge.lean": "7d7ade5c6a8a5e949d8db8eca4b0793daeeaeadddf8fc18729b9b4c874dffe83",
+    "lean/PQSBImprove/Selection/Opcodes.lean": "fc3ca37de2a31f152bae32c26839bde472671f39476ddac499ad8a9447e226b1",
+    "lean/PQSBImprove/Selection/OpeningBinding.lean": "5974f9d1b184dc9db6c93e01dcd597c1de7685fc832ca427a71ecb4bba302dd4",
+    "lean/PQSBImprove/Selection/PoolIsolation.lean": "ef5d664760d23380fd4e09ba138472ec6cab7aeac64a0fdd0257795497eb2ac5",
+    "lean/PQSBImprove/Selection/ProgramBridge.lean": "eee5ebcb9a74a501b42bd480eab5e887b627845e119e9e9750f87f8702492ba8",
+    "lean/PQSBImprove/Selection/ScriptSemantics.lean": "85b113172f7519480f9cb1e4d8e1833caef2d5d76843a9dd949196cfd25cfce3",
+    "lean/PQSBImprove/Selection/SourceCertificate.lean": "8251e689c9151d10c2fc1e042784ac6677a91f79defeee2de6d4a70587b796b3",
+    "lean/PQSBImprove/Selection/TraceBridge.lean": "8efbcd9ff8a29818aebe84ed5e066b89109b4273d49ea9a5e205e96c3f7847ae",
+    "lean/PQSBImprove/Selection/VerifiedSelection.lean": "27865e6003d4806592e7217094c551271ab15611aca1ad825b9259f13708aadf",
+    "lean/PQSBImprove/Selection/WitnessProjection.lean": "73a18be78c468ac32a0f482998939e1216700eaaaad1a66a883a01e7561d50da",
+    "lean/PQSBImprove/Selection/WitnessTrace.lean": "4bc12daa1f450f00d3c250e63a65e0c5a268afb83796b248674cc2dd50b375ce",
+    "lean/PQSBImprove/Sighash/BIP143.lean": "8ebef28235e4ccfa829e74e5b545d13158b39f12f16a1da1714f2ac928d6da08",
+    "lean/PQSBImprove/Sighash/Bounds.lean": "7ce6a911148bbaff62cd540a33804abc9c454f01788f7b9fd431b4df5fa28bfd",
+    "lean/PQSBImprove/Sighash/Separation.lean": "3e34f3d24efe5d0b7aab6097515722a7b3652ecf4109bb91af71746ef68775fb",
+    "lean/PQSBImprove/Sighash/Serialization.lean": "c111f8faead7d13f397953618461ae7ae1ce7267e718ae5dce293813969662ec",
+    "lean/PQSBImprove/Transaction/Context.lean": "190817a186d48708177e3e23ba08983def857047848390297d74b7c13b97924e",
+    "lean/PQSBImprove/Transaction/CountingSoundness.lean": "b4ad023876df70dd3c146c0ec27dd7c8e9cfce861a018a3dcde26aff6ff052bf",
+    "lean/PQSBImprove/Transaction/Decode.lean": "9c6354aa5626673d5fe69d6f113a0ce4eddb18fe0426ccc8d818b064a302a883",
+    "lean/PQSBImprove/Transaction/Reader.lean": "639c9c4d7b9ab782fcd184d2e37aeff2e87c66a3588c20b26df04fd121dbb6a0",
+    "lean/PQSBImprove/Transaction/Serialization.lean": "7c970ab7e2f3d106b578cc266e365f08364e48983c90922b8fbe8ab8adeab9d8",
+    "lean/PQSBImprove/Transaction/Soundness.lean": "a5cb887896b4ca1c3b0a09617c129041695cb52d3d8e90c827d0b22a6bc0fd49",
+    "lean/PQSBImprove/Transaction/Spend.lean": "a014c09eeab3ba7ff101cccd74bea83844bd6268a79cdaa95764896598b9e83c",
+    "lean/PQSBImprove/Transaction/Witness.lean": "11fbab786c53535897998a14879d68a1e0d291b951f121e30b90a65f4eb6149d"
+  },
+  "new_proof_modules": [
+    "lean/PQSBImprove/Curve/Counting.lean",
+    "lean/PQSBImprove/Curve/DigestSampling.lean",
+    "lean/PQSBImprove/Curve/DisclosureBounds.lean",
+    "lean/PQSBImprove/Curve/Fibers.lean",
+    "lean/PQSBImprove/Hash/Algorithms.lean",
+    "lean/PQSBImprove/Hash/Common.lean",
+    "lean/PQSBImprove/Hash/RIPEMD160.lean",
+    "lean/PQSBImprove/Hash/SHA256.lean",
+    "lean/PQSBImprove/Hash/TransactionDomains.lean",
+    "lean/PQSBImprove/Segwit/ArrangementBridge.lean",
+    "lean/PQSBImprove/Segwit/CountingBridge.lean",
+    "lean/PQSBImprove/Segwit/Disclosure.lean",
+    "lean/PQSBImprove/Segwit/OpeningProvenance.lean",
+    "lean/PQSBImprove/Segwit/Resources.lean",
+    "lean/PQSBImprove/Segwit/TagProvenance.lean",
+    "lean/PQSBImprove/Sighash/Separation.lean",
+    "lean/PQSBImprove/Transaction/Context.lean",
+    "lean/PQSBImprove/Transaction/CountingSoundness.lean",
+    "lean/PQSBImprove/Transaction/Decode.lean",
+    "lean/PQSBImprove/Transaction/Reader.lean",
+    "lean/PQSBImprove/Transaction/Serialization.lean",
+    "lean/PQSBImprove/Transaction/Soundness.lean",
+    "lean/PQSBImprove/Transaction/Spend.lean",
+    "lean/PQSBImprove/Transaction/Witness.lean"
+  ],
+  "validation_sources_sha256": {
+    "tests/HashRunner.lean": "999212806e734828e75b9999c5353d58c99f8f0a2de350713a14ecf806d4c40d",
+    "tests/hashes.py": "a5786b5c3e333d314c0c760ddd9ac70034f3a5f14d4af32d210a7e65b4302419",
+    "tests/TransactionRunner.lean": "01325ee669bd16ce659d6048234a3b19e8e0743e54ce8fcf2aaa21eaa41987af",
+    "tests/transactions.py": "daa42d992fbb2aa0eb70477f84b8ef89f313cc4588098f193d5c7e960314f5cd",
+    "lean/lakefile.toml": "17831f6df02e8b35ed8df7cd2467f3381324df3380e1b49fa75d38f1ee8131c4"
+  },
+  "historical_records": [
+    "verification/p0.json",
+    "verification/p1.json",
+    "verification/p2.json",
+    "verification/p3.json",
+    "verification/p4.json",
+    "verification/p5.json",
+    "verification/p6.json"
+  ]
+}

@@ -179,9 +179,9 @@ specification. High-S equivalence now uses the proved concrete coordinate symmet
 See [the P6 record](verification/p6.json) and
 [the curve proof boundary](lean/README.md#concrete-secp256k1-interpretation).
 
-The remaining backend parameters are hashes and the transaction context.
-Core/libsecp256k1 implementation refinement and upstream `CurveData` reduced-x
-fiber bounds/security composition are separate remaining obligations.
+At P6, the remaining backend parameters were hashes and the transaction context.
+P7 below supplies concrete reference algorithms, derives the context from raw
+bytes and a UTXO lookup, and instantiates the upstream curve-counting facts.
 
 All eight P6 modules passed individual kernel replays; the full extension audit
 covers 759 theorem constants using only standard axioms. The new suite passes
@@ -189,6 +189,32 @@ covers 759 theorem constants using only standard axioms. The new suite passes
 comparisons, and 152 Core transaction fixtures, with zero mismatches. The existing
 ECDSA, BIP143, and encoding suites also pass. Concrete individual signature tests
 are distinct from the earlier synthetic complete-script fixtures.
+
+P7 adds [`concrete_spend_counted`](lean/PQSBImprove/Transaction/CountingSoundness.lean).
+The checker parses the original serialized transaction, resolves the selected
+input's complete outpoint in the supplied UTXO snapshot, derives the amount and
+witness, and checks native P2WSH using concrete SHA256, RIPEMD160, and secp256k1
+reference operations. The parser has an exact serialization equivalence and
+injectivity theorem, including canonical CompactSize and witness encoding.
+
+For a lock built from 113 fixed-r, SIGHASH_ALL reference openings, acceptance
+either exposes a concrete SHA256, HASH160, or RIPEMD160 collision, or authenticates
+one complete execution transcript. That transcript retains all 33 ECV checks,
+DER constraints, and distinct original opening/tag indices even if commitment
+values repeat. Its actual nine-message tuple satisfies the predicate counted by
+upstream's theorem, now instantiated with proved concrete reduced-x fibers and
+the special-coordinate threshold. Fixed prior disclosure sets are treated
+separately, with an explicit undisclosed-index event and a union over possible
+eight-opening subsets. No global hash injectivity or target-soundness assumption
+is used.
+
+The fixed script has exactly 201 non-push opcodes. Every successful prefix from
+the derived 44-item witness has at most 232 stack items, with every item at most
+520 bytes; its script is below 10,000 bytes. These universal Lean bounds do not
+constitute a proof that Core's C++ interpreter implements the reference semantics.
+The [P7 record](verification/p7.json) separates proofs, kernel replays, and finite
+native differential evidence. The [detailed scope](lean/README.md#raw-transaction-soundness-and-counting)
+states why this is not yet a composed security proof.
 
 The [formalization overview](lean/README.md) states the exact proof boundary and
 remaining assumptions. These results improve proof coverage and model consistency;
@@ -206,12 +232,12 @@ and [Introspection scope](https://github.com/EspressoSystems/PQSB/blob/3580b1229
 
 | Gap at the pinned baseline | Our contribution | Current boundary |
 | --- | --- | --- |
-| The pool model rejects out-of-pool depths, while real ROLL can reach other stack items; its byte-length exclusion was left informal. | Prove above-pool exclusion from number/digest lengths and below-pool exclusion using cleanup plus the signature guard. | P4 derives the length interfaces for its concrete parsing frontend and typed hash output. The actual cryptographic backend and Core correspondence remain open. |
+| The pool model rejects out-of-pool depths, while real ROLL can reach other stack items; its byte-length exclusion was left informal. | Prove above-pool exclusion from number/digest lengths and below-pool exclusion using cleanup plus the signature guard. | P4 derives length interfaces; P7 supplies concrete reference hashes/curve and raw transaction association. Universal native implementation correspondence remains open. |
 | Symbolic depths and layout arithmetic did not give a primitive-execution refinement to the pool model. | P0/P1 connect selection, cleanup, and the first two checks to `tagPoolRunDepth`; P2 composes complete execution; P3 binds each gate opening and tag input to that same selection. | Proved for the fixed 113-commitment `AllBlCllllf / 422` construction inside Lean's stated interfaces. |
 | The Python PICK/ROLL model omitted the four-byte operand check used in our semantics. | A separate patch fixes the check; 22 cases have six baseline model/Core mismatches and zero after patching. | Regression evidence for these cases, not equivalence of the entire Python and Core interpreters. |
 | A proof of our modeled schedule needs a connection to generated script bytes. | Lean certifies the literal instruction encoding; an external Python check compares selected generated fixtures. | Our restricted Lean byte parser and literal-push correspondence are now proved. Python-generator equivalence and Core-to-model simulation remain open. |
-| The complete ECDSA blocks and concrete security composition remain disconnected. | P2/P3 extract the checks and positional binding; P4 connects DER scalars to `derLen`/`pairsD`; P5 constructs BIP143 messages and derives all 33 `ECV` facts; P6 instantiates concrete secp256k1 and key decoding. | Hash/context correspondence, `CurveData` fiber/threshold facts, `ForgerBound` and `Simulatable`, and the composed security bound remain open. |
-| Concrete curve facts, implementation nonce distributions, uncapped retries, quantum queries, and other schedules need further treatment. | P5 proves scalar primality; P6 proves coordinate-field primality, curve nonsingularity, generator order, whole group cardinality, and exact key decoding. | The ECV curve interpretation is closed inside Lean. Native implementation refinement, upstream counting/security instantiation, and the remaining security obligations are open. |
+| The complete ECDSA blocks and concrete security composition remain disconnected. | P2–P6 connect selection, DER, BIP143, all 33 ECV facts, and concrete secp256k1. P7 adds raw transaction/UTXO/witness binding, concrete hashes, indexed provenance, curve fibers, and membership in the counted predicate. | Core/Python correspondence, prior-disclosure/knowledge and oracle-distribution reductions, `ForgerBound`, `Simulatable`, and the composed security bound remain open. |
+| Concrete curve facts, implementation nonce distributions, uncapped retries, quantum queries, and other schedules need further treatment. | P5/P6 prove both primes, generator and group orders, and exact key decoding. P7 instantiates `CurveData`, the two/four reduced-x fiber bounds, threshold facts, and counting theorems. | Concrete curve/counting premises are closed inside Lean. Native implementation refinement and the remaining distributional/security obligations are open. |
 
 ## Remaining trust boundaries
 
@@ -223,33 +249,37 @@ relation, or from structural script soundness to complete PQSB security.
   verification implying a 33- or 65-byte key. P4 derives both properties from
   `Backend.hash : Bool → Bytes → Fin 20 → UInt8` and the concrete parsing frontend.
   P5 replaces arbitrary signature verification with BIP143 and ECDSA operations;
-  P6 supplies the concrete secp256k1 group and decoder. SHA/RIPEMD implementations
-  and the transaction context's provenance remain open.
-  The theorem takes 113 typed twenty-byte commitments and an arbitrary witness;
-  their loading order and the codec round trip are proved. The entry-model
-  corollary still needs pool uniqueness.
+  P6 supplies the concrete secp256k1 group and decoder. P7 supplies executable
+  SHA256/RIPEMD160 reference algorithms and derives transaction context from the
+  original bytes and selected UTXO. Snapshot authenticity, uniqueness, and
+  unspentness remain an external ledger boundary.
+  The earlier script theorems take 113 typed commitments and an arbitrary witness;
+  P7 takes reference openings and raw transaction/index/UTXO inputs. Loading order
+  and the codec round trip are proved. The older entry-model corollary still
+  needs pool uniqueness.
 - **Implementation correspondence:** concrete Lean bytes, parsing, and execution
   now support the entire fixed straight-line script, including its separators.
   Python-generator equivalence,
-  concrete cryptographic implementations, and Core-to-Lean correspondence remain
+  optimized native cryptographic implementations, and Core-to-Lean correspondence remain
   open. Finite differential tests provide evidence, not a universal equivalence proof.
-- **Security composition:** upstream reduced-x fiber bounds and other `CurveData`
-  counting/threshold premises, cryptographic assumptions, signing distributions,
-  and classical versus quantum adversary models remain separate obligations.
+- **Security composition:** P7 discharges concrete `CurveData` premises and binds
+  actual messages to the counted predicate. A cardinality bound with fixed
+  disclosure sets and alternative-hash tables is not a forgery probability for
+  adaptive transactions. Knowledge/collision reductions, oracle distributions,
+  signing distributions, and classical versus quantum queries remain distinct.
 - **Verification tools:** Lean's kernel, its standard logical axioms, imported
   environments, and the external checking/build tools remain part of the trust
   boundary. An axiom audit does not discharge theorem hypotheses.
 
 The [detailed trust register](lean/README.md#trust-register) identifies the relevant
-definitions and the work required to close each boundary. The next proof work is
-to connect hash functions to their implementations and bind the supplied transaction
-context to the serialized spend and spent output. Positional hash binding, DER
-bounds, BIP143 construction, concrete secp256k1 decoding/operations, and all 33
-`ECV` conclusions now compose inside Lean.
-**Complete protocol soundness is still open:** hash/context correspondence,
-Core refinement, and security composition remain. No new logical axiom or
+definitions and the work required to close each boundary. The raw-byte reference
+checker now connects transaction parsing, UTXO association, P2WSH binding,
+positional authentication, DER bounds, BIP143, concrete cryptographic operations,
+and all 33 ECV conclusions to upstream counting.
+**Complete protocol soundness is still open:** external implementation refinement
+and security composition remain. No new logical axiom or
 assumed verifier-soundness theorem was introduced. Lean's kernel TCB is unchanged;
-P6 reduces the remaining semantic interfaces and proves the concrete curve facts.
+P7 removes caller-supplied hash/context interfaces from the new top theorem.
 
 ## Reproduce
 
@@ -280,6 +310,8 @@ python3 tests/encoding.py
 python3 tests/sighash.py
 python3 tests/ecdsa.py
 python3 tests/curve.py
+python3 tests/hashes.py
+python3 tests/transactions.py
 python3 scripts/p0/check_public_tree.py
 ```
 

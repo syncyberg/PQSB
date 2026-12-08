@@ -7,3 +7,7 @@ path = "../upstream/PQSB/pqsb-lean"
 
 [[lean_lib]]
 name = "PQSBImprove"
+
+[[lean_exe]]
+name = "TransactionRunner"
+srcDir = "../tests"
