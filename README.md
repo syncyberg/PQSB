@@ -457,6 +457,18 @@ block, particularly targets queried before signing; the fixed-block theorem
 alone does not justify that step. See [the P20 scope](lean/README.md#whole-execution-completion-and-post-signing-routing)
 and [verification record](verification/p20.json).
 
+P21 proves that a fresh signing table restricted along the actual adaptive
+injective schedule can be replaced by independent position-indexed words
+sampled before the original table. Successful whole observations then transfer
+to the public request simulator with one simulation factor. Previously queried
+targets admit a two-alternative counting bound even when the released address
+is adaptive. Original private trees retain generated-root replies, and a thin
+post router exposes canonical targets at the unchanged query budget. The
+remaining physical assembly includes the dynamically generated verifier pool
+and virtual scan-prefix provenance; complete protocol soundness is still open.
+See [the P21 scope](lean/README.md#adaptive-signing-draws-and-old-target-counting)
+and [verification record](verification/p21.json).
+
 ## Upstream gaps and what P0 closes
 
 This comparison is against the pinned commit, not every version of upstream.

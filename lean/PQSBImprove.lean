@@ -140,3 +140,13 @@ import PQSBImprove.Security.SigningPatchTable
 import PQSBImprove.Security.SourcePostRouting
 import PQSBImprove.Security.SourceScanOrder
 import PQSBImprove.Security.SourceScanTrace
+import PQSBImprove.Security.AdaptiveOfferedCounting
+import PQSBImprove.Security.AdaptiveProgramming
+import PQSBImprove.Security.BytePrivateCompletion
+import PQSBImprove.Security.GeneratedPrivateTrees
+import PQSBImprove.Security.HybridRawPrefix
+import PQSBImprove.Security.IndexedOfferedSimulation
+import PQSBImprove.Security.IndexedSigningDraws
+import PQSBImprove.Security.RoutingPrefix
+import PQSBImprove.Security.RoutingProbes
+import PQSBImprove.Security.SinglePatchAlternatives
