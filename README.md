@@ -371,6 +371,24 @@ conditioning, the complete shared-oracle composition and native implementation
 refinement remain open. See [the P14 scope](lean/README.md#concrete-forger-bound-and-shared-hash-query-events)
 and [verification record](verification/p14.json).
 
+P15 derives canonical representatives from the actual finite query history.
+Both inputs of any remaining component collision are now actual raw SHA
+queries; an arbitrary representative chosen from the full hash table would
+not justify a query-count birthday bound. Outside a formally bounded prediction
+event, all three ALL-component digests occur before the canonical message's
+first raw query. The same accepted witness and prior release record reach the
+counted event through that prefix.
+
+For at most `Q` raw queries of at most `B` bytes, the combined prediction and
+collision charge is `Q² * (B+1-32) / 2^256 + Q*(Q-1) / (2*2^256)`, with natural
+subtraction. This includes private coins, repeated queries and 32-byte inputs.
+The 25 witness plus three ALL-component digest probes add at most 56 raw queries.
+Exact adaptive prequery/first-success conditioning and the subsequent
+query-limited rejection coupling are also proved. These results do not yet
+identify the complete shared-oracle production game with the independent
+challenge game. See [the P15 scope](lean/README.md#causal-query-histories-and-observed-signing-laws)
+and [verification record](verification/p15.json).
+
 ## Upstream gaps and what P0 closes
 
 This comparison is against the pinned commit, not every version of upstream.
@@ -387,7 +405,7 @@ and [Introspection scope](https://github.com/EspressoSystems/PQSB/blob/3580b1229
 | Symbolic depths and layout arithmetic did not give a primitive-execution refinement to the pool model. | P0/P1 connect selection, cleanup, and the first two checks to `tagPoolRunDepth`; P2 composes complete execution; P3 binds each gate opening and tag input to that same selection. | Proved for the fixed 113-commitment `AllBlCllllf / 422` construction inside Lean's stated interfaces. |
 | The Python PICK/ROLL model omitted the four-byte operand check used in our semantics. | A separate patch fixes the check; 22 cases have six baseline model/Core mismatches and zero after patching. | Regression evidence for these cases, not equivalence of the entire Python and Core interpreters. |
 | A proof of our modeled schedule needs a connection to generated script bytes. | P8 proves arbitrary-payload equivalence of an independent source-shaped generator and the verified script, with extracted symbolic Python checks. | Source extraction/runtime correspondence and Core-to-model simulation remain open; the universal Lean result is distinct from external evidence. |
-| The complete ECDSA blocks and concrete security composition remain disconnected. | P2–P6 connect selection, DER, BIP143, all 33 ECV facts, and concrete secp256k1. P7 adds raw transaction/UTXO/witness binding, concrete hashes, indexed provenance, curve fibers, and membership in the counted predicate. | P8 connects actual values to literal upstream HashChain verification/derivability and honest release, with explicit duplicate/collision exceptions. Core/Python correspondence, adaptive heterogeneous-oracle and signer distributions, `ForgerBound`, `Simulatable`, and the composed bound remain open. |
+| The complete ECDSA blocks and concrete security composition remain disconnected. | P2–P6 connect selection, DER, BIP143, all 33 ECV facts, and concrete secp256k1. P7 adds raw transaction/UTXO/witness binding, concrete hashes, indexed provenance, curve fibers, and membership in the counted predicate. | P8 connects actual values to literal upstream HashChain verification/derivability and honest release, with explicit duplicate/collision exceptions. P14 instantiates `ForgerBound` and `Simulatable` and composes the independent-challenge bound. P15 derives observed signing laws and causal query witnesses. The shared-oracle production bound and Core/Python correspondence remain open. |
 | Concrete curve facts, implementation nonce distributions, uncapped retries, quantum queries, and other schedules need further treatment. | P5/P6 prove both primes, generator and group orders, and exact key decoding. P7 instantiates `CurveData`, the two/four reduced-x fiber bounds, threshold facts, and counting theorems. | Concrete curve/counting premises are closed inside Lean. Native implementation refinement and the remaining distributional/security obligations are open. |
 
 ## Remaining trust boundaries
@@ -428,7 +446,11 @@ relation, or from structural script soundness to complete PQSB security.
   fiber bounds and a lazy arbitrary-byte SHA reduction. P13 supplies the literal
   guarded signing simulator; P14 proves its concrete
   forger bound and heterogeneous independent-challenge composition. Connecting that
-  game to adaptive shared-SHA contexts and the deterministic production scan remains open.
+  game to adaptive shared-SHA contexts and the deterministic production scan
+  remains open. P15 derives actual prequery/first-success residual laws and a
+  query-limited rejection coupling, and replaces unqueried representative
+  collisions with actual raw query events; their full-game composition is still
+  required.
 - **Verification tools:** Lean's kernel, its standard logical axioms, imported
   environments, and the external checking/build tools remain part of the trust
   boundary. An axiom audit does not discharge theorem hypotheses.
