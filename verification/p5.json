@@ -1,0 +1,406 @@
+{
+  "milestone": "P5 BIP143 messages and ECDSA-to-ECV composition",
+  "full_protocol_soundness_proved": false,
+  "abstract_model_script_to_ecv_proved": true,
+  "upstream_repository": "https://github.com/EspressoSystems/PQSB",
+  "upstream_commit": "3580b122962cca4089b92ae11cbd0ab1791682c5",
+  "upstream_source_modified": false,
+  "toolchain": "Lean 4.36.0, unchanged pinned dependency manifests",
+  "scope": {
+    "commitments": 113,
+    "schedule": "AllBlCllllf",
+    "joins": "422",
+    "levels": [
+      64,
+      72,
+      80,
+      88
+    ],
+    "first_gate_limits": [
+      58,
+      57,
+      56,
+      55
+    ],
+    "remaining_gate_limits": [
+      59,
+      59,
+      59,
+      59,
+      59,
+      59,
+      59
+    ],
+    "selected_commitments": 11,
+    "cleanup_items": 102,
+    "gate_frames": 8,
+    "signature_checks_covered": 33,
+    "initial_witness": "Arbitrary byte stack, with length 44 derived from acceptance",
+    "witness_indices": "Zero-based, top-first, excluding the witness script itself",
+    "typed_pool": "Fin 113 -> Fin 20 -> UInt8",
+    "final_public_key_input": "At most 75 bytes; successful parser-backed verification derives a 33- or 65-byte envelope"
+  },
+  "top_theorem": "PQSBImprove.Segwit.ecv_full_script_sound",
+  "acceptance_scope": "Acceptance by Environment.backend.crypto with concrete parsing, BIP143 byte construction, and explicit ECDSA operations over the supplied group and interpretation. No implication from arbitrary P4 or Core acceptance is proved.",
+  "theorem_result": "All 32 gate checks and the ordinary signature satisfy upstream ECV under the modeled transaction messages, preserving the same actual selection, 44-item witness, positional commitment binding, parsed scalar ranges, and numeric DER bounds.",
+  "binding_equations": [
+    "For every i : Fin 8, frames[i].opening is witness[5*i+2] and hash(true, frames[i].opening) = es[i]",
+    "For every g : Fin 3, witness[42-g] is a tag input satisfying hash(false, tag) = ts[g]",
+    "The same es and ts occur in the actual Execution transcript and upstream tagPoolRunDepth result"
+  ],
+  "encoding_equations": [
+    "Canonical nonnegative payloads satisfy PQSB.derLen(unsigned bytes) = bytes.length, including zero",
+    "Successful DER parsing reconstructs the original bytes and preserves the original hash-type byte",
+    "PQSB.derLen(short.r) + PQSB.derLen(short.s) + 7 = gate limit",
+    "(short.r, short.s) belongs to upstream PQSB.pairsD scalarOrder limit",
+    "Successful key-envelope parsing reconstructs the bytes and proves length 33 or 65"
+  ],
+  "message_model": {
+    "hash_types": "All 256 raw bytes; low five bits choose NONE/SINGLE/other and bit 7 chooses ANYONECANPAY",
+    "undefined_base_modes": "ALL component selection, with the entire original byte retained in the final uint32 field",
+    "single_missing_output": "Zero hashOutputs component; not the legacy constant-one digest",
+    "script_code": "Exact existing execution suffix, unchanged and length-prefixed, retaining later CODESEPARATOR bytes",
+    "digest_interpretation": "32 hash bytes interpreted big-endian, then cast to ZMod scalarOrder",
+    "context": "One supplied typed transaction, valid input index, and input amount shared by all signature calls"
+  },
+  "scalar_primality": {
+    "order_hex": "fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141",
+    "theorem": "PQSBImprove.ECDSA.scalarOrder_prime",
+    "upstream_theorem": "PQSBImprove.ECDSA.secpQ_prime",
+    "certificate": "22 explicit Lucas witnesses checked through pinned Mathlib primality proofs",
+    "external_primality_premise": false,
+    "native_decide_used": false,
+    "limit": "Does not establish coordinate-field primality or the cardinality/generator order of any concrete point group"
+  },
+  "high_s": {
+    "main_backend": "Uses the original parsed scalar s",
+    "equivalence_theorem": "PQSBImprove.ECDSA.verify_normalizeS",
+    "required_curve_property": "For every point U, xc(-U) = xc(U)",
+    "limit": "The symmetry and Core normalization correspondence still require a concrete curve implementation; DER lengths refer to original bytes"
+  },
+  "serialization_domain": {
+    "fixed_script_bound": "fullBytes and relevant gate/final contexts are proved shorter than 10000 bytes from the existing public-key size bound",
+    "compact_size": "Exact numeric recovery and injectivity below 2^64",
+    "output_domain": "Transaction.Serializable requires every output script length below 2^64; output amount and script recovery are proved under this predicate",
+    "top_theorem_scope": "The ECV theorem concerns the defined total executable serialization; correspondence to representable external transactions additionally needs the output domain and context correspondence"
+  },
+  "discharged_model_obligations": [
+    "Little-endian and CompactSize serialization recovery/injectivity within their domains",
+    "BIP143 mode-dependent component selection and exact scriptCode/amount/hash-type field recovery",
+    "Fixed generated script and suffix lengths satisfy the CompactSize domain without a new premise",
+    "Parsed scalar casts preserve their original integer values and nonzero status",
+    "Concrete secp256k1 scalar-order primality with a kernel-checked certificate",
+    "Explicit inverse/multiplication/addition/nonzero/coordinate verifier operations imply and are equivalent to upstream ECV",
+    "High-S normalization preserves verification under x-coordinate negation symmetry",
+    "All complete-script verifier calls compose into ECV at their own parsed hash type and actual suffix"
+  ],
+  "not_assumed": [
+    "Honest witness layout or witness length",
+    "Pool-range clamp on witness ROLL depths",
+    "Pairwise distinct commitments",
+    "Hash injectivity or collision resistance",
+    "Opening-to-position equality or a target soundness theorem",
+    "External hashSize or keyLength proof arguments for the P4 theorem",
+    "SIGHASH_ALL, defined-hash-type-only, low-S, or compressed-only acceptance",
+    "An assumed verifier-soundness or script-to-ECV theorem",
+    "Primality of the concrete scalar order supplied by the caller"
+  ],
+  "remaining_model_interfaces": [
+    "E with AddCommGroup, Module (ZMod scalarOrder), and DecidableEq instances; this alone does not fix cardinality, cyclicity, or generator order",
+    "Supplied generator, coordinate map, and PublicKey-to-Option-E point decoder",
+    "Arbitrary typed hash160/RIPEMD160 and hash256 functions",
+    "Caller-supplied transaction/input/amount context and the output serialization domain"
+  ],
+  "remaining_obligations": [
+    "Instantiate secp256k1 coordinate field, curve points, group operations, generator, coordinate map, and public-key decoder; prove validity and group facts",
+    "Connect concrete SHA256d/HASH160/RIPEMD160 implementations to the typed hash interfaces",
+    "Derive the supplied transaction context from raw spending transaction bytes and the spent output, including amount/prevout association and P2WSH script-hash binding",
+    "Bitcoin Core acceptance to Lean execution, including consensus flags, resource limits, normalization, point decoding, and transaction context",
+    "Universal Python-generator correspondence and concrete parser completeness",
+    "Concrete security-game composition, curve counting facts, cryptographic and signing-distribution assumptions",
+    "Quantum-query security and additional schedules"
+  ],
+  "build": {
+    "command": [
+      "lake",
+      "build"
+    ],
+    "cwd": "lean",
+    "exit_code": 0
+  },
+  "axiom_audit": {
+    "command": [
+      "python3",
+      "scripts/p0/audit.py",
+      "selection"
+    ],
+    "exit_code": 0,
+    "theorem_constants": 684,
+    "p4_theorem_constants": 572,
+    "includes_generated_auxiliary_theorems": true,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "new_axioms": false,
+    "native_decide_used": false,
+    "note": "The audit checks logical dependencies; it does not discharge remaining interpretation or external correspondence obligations."
+  },
+  "kernel_replay": [
+    {
+      "module": "PQSBImprove.Sighash.Serialization",
+      "exit_code": 0,
+      "seconds": 5.399,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Sighash.Serialization"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Sighash.BIP143",
+      "exit_code": 0,
+      "seconds": 5.633,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Sighash.BIP143"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Sighash.Bounds",
+      "exit_code": 0,
+      "seconds": 5.181,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Sighash.Bounds"
+      ]
+    },
+    {
+      "module": "PQSBImprove.ECDSA.Scalars",
+      "exit_code": 0,
+      "seconds": 5.122,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.ECDSA.Scalars"
+      ]
+    },
+    {
+      "module": "PQSBImprove.ECDSA.Primality",
+      "exit_code": 0,
+      "seconds": 5.248,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.ECDSA.Primality"
+      ]
+    },
+    {
+      "module": "PQSBImprove.ECDSA.Verify",
+      "exit_code": 0,
+      "seconds": 5.173,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.ECDSA.Verify"
+      ]
+    },
+    {
+      "module": "PQSBImprove.ECDSA.TransactionVerifier",
+      "exit_code": 0,
+      "seconds": 5.147,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.ECDSA.TransactionVerifier"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Segwit.ECDSASoundness",
+      "exit_code": 0,
+      "seconds": 5.136,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Segwit.ECDSASoundness"
+      ]
+    }
+  ],
+  "validation": {
+    "sighash": {
+      "counts": {
+        "compact_size": 15,
+        "little_endian": 50,
+        "preimage": 1662,
+        "invalid_index": 2,
+        "core_all_modes": 256,
+        "core_mutations": 1792,
+        "core_single_missing": 24,
+        "core_separator": 24,
+        "core_pair_permutation": 4
+      },
+      "lean_requests": 1729,
+      "core_requests": 2100,
+      "mismatches": 0,
+      "failures": [],
+      "core_failures": [],
+      "core_flags": "VERIFY_ALL_PRE_TAPROOT; no relay-policy flags",
+      "scope": "Lean serialization with an external SHA256d oracle; real Core ECDSA signatures for all 256 hash-type bytes"
+    },
+    "ecdsa": {
+      "counts": {
+        "toy_cases": 14641,
+        "toy_positive": 1000,
+        "toy_zero_key": 1331,
+        "toy_zero_r": 1210,
+        "toy_zero_s": 1100,
+        "toy_infinity": 1000,
+        "toy_x_mismatch": 9000,
+        "full_positive": 4,
+        "full_rejection": 300,
+        "message_rejection": 4
+      },
+      "lean_requests": 14949,
+      "mismatches": 0,
+      "failures": [],
+      "scope": "Exhaustive toy additive group plus synthetic full PQSB execution; no secp256k1 or Core claim"
+    },
+    "encoding": {
+      "counts": {
+        "der": 2716,
+        "key": 2376,
+        "parsed_positive": 4,
+        "parsed_rejection": 288,
+        "core_der": 2692,
+        "core_ecdsa": 116
+      },
+      "lean_requests": 5384,
+      "core_requests": 2808,
+      "mismatches": 0,
+      "failures": [],
+      "core_failures": [],
+      "core_flags": "VERIFY_ALL_PRE_TAPROOT; no relay-policy flags",
+      "scope": "Core DER oracle and real ECDSA fixtures; Lean full scripts use a synthetic backend"
+    },
+    "bytecode": {
+      "counts": {
+        "codec": 2295,
+        "execution": 47,
+        "core": 34,
+        "prefix_positive": 8,
+        "prefix_negative": 8
+      },
+      "lean_requests": 2358,
+      "mismatches": 0,
+      "failures": [],
+      "prefix_crypto": "synthetic; not a cryptographic or full-script test"
+    },
+    "segwit": {
+      "counts": {
+        "generator": 64,
+        "positive": 4,
+        "denied_call": 132,
+        "mutation": 44,
+        "parser": 9
+      },
+      "lean_requests": 253,
+      "mismatches": 0,
+      "failures": [],
+      "crypto": "synthetic allowlist; no ECDSA or Core equivalence"
+    },
+    "binding": {
+      "counts": {
+        "accepted_traces": 128,
+        "opening_hash_rejection": 128,
+        "tag_hash_rejection": 128,
+        "duplicate_pool_traces": 64,
+        "nonminimal_number_traces": 64
+      },
+      "lean_requests": 384,
+      "mismatches": 0,
+      "failures": [],
+      "crypto": "synthetic; duplicate commitments and hash collisions are intentional"
+    },
+    "new_lean_requests": 16678,
+    "new_core_requests": 2100,
+    "core_library": "bitcoinconsensus 0.106.0+26.0",
+    "limitations": "Finite tests. Lean BIP143 tests use an external exact-input SHA256d oracle; Core cases use real signatures for all 256 raw hash types. Lean ECDSA tests use synthetic additive groups and hashes, including accepted complete scripts through the actual algorithm without a signature allowlist. None proves concrete secp256k1, SHA correctness, or Core-to-Lean refinement."
+  },
+  "proof_sources_sha256": {
+    "lean/PQSBImprove/Bytecode.lean": "04bbdfe54b50ae837d2caf52d7ea500ba59c304977875b39f3f52e3599cc248a",
+    "lean/PQSBImprove/BytecodeSoundness.lean": "d6b0af3b1b30a0d7554f08a413d70f300a9fe8db39428e4dcaf838e3563553c9",
+    "lean/PQSBImprove/CommitmentLoading.lean": "cd8de12850fdee094e09185c5b06a65f269f5864ef7f63e077718fb37da020af",
+    "lean/PQSBImprove/ECDSA/Primality.lean": "5f9b2c070efac4b0bbeaae9acff4dcd51ce7f6284bcf945b5990da96bc094314",
+    "lean/PQSBImprove/ECDSA/Scalars.lean": "01b4227baabe5140e42cb4458e81ffd9cfbb3e8af565ed196ba8c5d612962510",
+    "lean/PQSBImprove/ECDSA/TransactionVerifier.lean": "0829d04348600e44a1f837c6d7b92821043d739c7ff1689f24ef759ef2e4547d",
+    "lean/PQSBImprove/ECDSA/Verify.lean": "fae150c04c1b016558ddda66a95fbb4743df596553eac6e838f9c7a4c435c535",
+    "lean/PQSBImprove/Encoding/BigEndian.lean": "8b198cb6a20febcba33c75825fe1497b97aa5b015021aa7610b5b21199bdaf02",
+    "lean/PQSBImprove/Encoding/DER.lean": "b148ac404a0b6e8217a7c94f97424620bb606f35e16950994c85ffd7aeb787d7",
+    "lean/PQSBImprove/Encoding/ParsedCrypto.lean": "9143c2d17e240d7437a76cb20687440b0d518a8151ff8a2a6629b2706075cd43",
+    "lean/PQSBImprove/Encoding/PublicKey.lean": "720e865eb9fb9595d107338f4abda3c76072dc156092b39de238e614258c8298",
+    "lean/PQSBImprove/PrefixCertificate.lean": "fdeeca4b3a1f76230ade23306788909c676c8dfc6daaa43a778692ee5bc1172d",
+    "lean/PQSBImprove/ScriptNum.lean": "cde68c5e73f95e9af286df5834a3bc83da604c3b16ac6ef9e6bbbb0d99a7c3ba",
+    "lean/PQSBImprove/Segwit/Binding.lean": "e30951716b7ab1ed3d2af99b1871dba9f795c179944fe0d984e06fc9bf91426a",
+    "lean/PQSBImprove/Segwit/Construction.lean": "1eeb5fe0aa58a6061a9c2059911e6b8ba40d77717d900076efa3148480b046cb",
+    "lean/PQSBImprove/Segwit/ECDSASoundness.lean": "fa116bf2a5b7427417774019c1fa0663dbc6e6dc0dae76de5862b7fecb2a8dbe",
+    "lean/PQSBImprove/Segwit/Encoding.lean": "0365384477e55289ac6ea1a665f278e968989705fc4c46c4706a471acf062ca9",
+    "lean/PQSBImprove/Segwit/Gates.lean": "fbcf52590370fd5ec2398cedcd893c37c8f5c6d1aafeb9b2e0a09a9cd4bfd03f",
+    "lean/PQSBImprove/Segwit/Interpreter.lean": "e3e3f53cc69d54a7a1fdc569967a63f7e7f4ae01d12977b8839d39da6667ebb3",
+    "lean/PQSBImprove/Segwit/ParsedSoundness.lean": "1ad6f4eb7d188ac5618d47dca445d8d106a9df380359807b2652523ba35f358e",
+    "lean/PQSBImprove/Segwit/Soundness.lean": "f0b59c77545fbe4808f658c51e53d724cc9304f6a11ebcb42f445ef5690e74be",
+    "lean/PQSBImprove/Segwit/SpendTail.lean": "0c79034a579a48435c94f5a9f2e40f647038419c8267ec54e6dbaef5f6aefff7",
+    "lean/PQSBImprove/Selection/ModelBridge.lean": "7d7ade5c6a8a5e949d8db8eca4b0793daeeaeadddf8fc18729b9b4c874dffe83",
+    "lean/PQSBImprove/Selection/Opcodes.lean": "fc3ca37de2a31f152bae32c26839bde472671f39476ddac499ad8a9447e226b1",
+    "lean/PQSBImprove/Selection/OpeningBinding.lean": "5974f9d1b184dc9db6c93e01dcd597c1de7685fc832ca427a71ecb4bba302dd4",
+    "lean/PQSBImprove/Selection/PoolIsolation.lean": "ef5d664760d23380fd4e09ba138472ec6cab7aeac64a0fdd0257795497eb2ac5",
+    "lean/PQSBImprove/Selection/ProgramBridge.lean": "eee5ebcb9a74a501b42bd480eab5e887b627845e119e9e9750f87f8702492ba8",
+    "lean/PQSBImprove/Selection/ScriptSemantics.lean": "85b113172f7519480f9cb1e4d8e1833caef2d5d76843a9dd949196cfd25cfce3",
+    "lean/PQSBImprove/Selection/SourceCertificate.lean": "8251e689c9151d10c2fc1e042784ac6677a91f79defeee2de6d4a70587b796b3",
+    "lean/PQSBImprove/Selection/TraceBridge.lean": "8efbcd9ff8a29818aebe84ed5e066b89109b4273d49ea9a5e205e96c3f7847ae",
+    "lean/PQSBImprove/Selection/VerifiedSelection.lean": "27865e6003d4806592e7217094c551271ab15611aca1ad825b9259f13708aadf",
+    "lean/PQSBImprove/Selection/WitnessProjection.lean": "73a18be78c468ac32a0f482998939e1216700eaaaad1a66a883a01e7561d50da",
+    "lean/PQSBImprove/Selection/WitnessTrace.lean": "4bc12daa1f450f00d3c250e63a65e0c5a268afb83796b248674cc2dd50b375ce",
+    "lean/PQSBImprove/Sighash/BIP143.lean": "8ebef28235e4ccfa829e74e5b545d13158b39f12f16a1da1714f2ac928d6da08",
+    "lean/PQSBImprove/Sighash/Bounds.lean": "7ce6a911148bbaff62cd540a33804abc9c454f01788f7b9fd431b4df5fa28bfd",
+    "lean/PQSBImprove/Sighash/Serialization.lean": "c111f8faead7d13f397953618461ae7ae1ce7267e718ae5dce293813969662ec",
+    "lean/PQSBImprove.lean": "4885712f385cb486e654ba07c327bc16b5b3451a6cdaea6ab28f7211f2317548"
+  },
+  "test_sources_sha256": {
+    "tests/SighashRunner.lean": "bb75f03d02636668d1c13b572259f2f95bb284e844708a159014282a7c68eada",
+    "tests/sighash.py": "e107b0651116d4ea9844d31b2c5c29f40041eb9283b219b3fe22e6c0e2c63aaa",
+    "tests/ECDSARunner.lean": "62549946231af1a824b3eccc7c7af398c29d6dcb9e6b9d51eacf3f2a3068989b",
+    "tests/ecdsa.py": "e4e87e50d8a5c9c04fa1629a57c52235dc3824e4e96f7fc39a4ffd18228f608c",
+    "tests/BytecodeRunner.lean": "883c90494b7b6534658e3a7e8f41bdf671e2b804effe2634a02d47360182e986",
+    "tests/encoding.py": "f2dd049db2eff403dd19b14358afd4254869493d35db67881123612879a4bd51",
+    "tests/bytecode.py": "137c1bbe0fa58184d8e8554cbbd857e72d15545b07292dcc4262b510893dd6cc",
+    "tests/segwit.py": "61d7e280c8dacd26a0fb6dc646648b27549a7e542ad746924d4076234d871061",
+    "tests/binding.py": "63d4580892fea9bd52d6d34bcd3e2c3d0dcde74551dac3aeff481c277fab4274"
+  },
+  "historical_records": [
+    "verification/p0.json",
+    "verification/p1.json",
+    "verification/p2.json",
+    "verification/p3.json",
+    "verification/p4.json"
+  ],
+  "kernel_replay_limit": "Module replays use imported environments; they are not an independent kernel implementation or a fresh replay of all dependencies."
+}
