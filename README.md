@@ -347,6 +347,30 @@ The [formalization overview](lean/README.md) states the exact proof boundary and
 remaining assumptions. These results improve proof coverage and model consistency;
 they do not constitute a complete PQSB security proof or a performance improvement.
 
+P14 proves the concrete upstream `ForgerBound` as well as `Simulatable` for
+arbitrary forged tags and accepted ECV branches. Their composition with the
+faithful heterogeneous HashChain game now has an explicit classical bound:
+`Γ*B(Qh) + B(Qh) + nonceCharge + (Qc+1)*α`, with `Γ < 1+2^-117`.
+The actual four source schedules have `α < 2^-b + 2^-123` for
+`b = 87, 79, 71, 63`. This intermediate experiment uses independent full
+challenge tables and uniform signing nonces; it is not yet the shared-SHA
+production experiment.
+
+Shared-hash work now connects completed component receipts to actual queries
+in the same execution and proves an adaptive self-embedding query bound,
+including private random coins. Alternative-context preservation is reduced
+to explicit component collisions, duplicate-selection or self-embedding events.
+Exactly 32-byte component inputs retain their real two-inner-SHA routing;
+their owner aliases still require a causal probability argument.
+
+The production deterministic schedule now has a Step1 theorem retaining its
+actual exposure probability, and exact rejection couplings leave unused suffix
+cells unchanged. Source-shaped mutable transaction writes are proved through
+success, positive limits and natural exhaustion. Residual first-success/cache
+conditioning, the complete shared-oracle composition and native implementation
+refinement remain open. See [the P14 scope](lean/README.md#concrete-forger-bound-and-shared-hash-query-events)
+and [verification record](verification/p14.json).
+
 ## Upstream gaps and what P0 closes
 
 This comparison is against the pinned commit, not every version of upstream.
@@ -397,12 +421,14 @@ relation, or from structural script soundness to complete PQSB security.
   explicit duplicate-secret and SHA256-collision cases, and exact fixed-query
   probability identities. P10 proves a faithful heterogeneous base-game bound and adaptive digest-query
   bounds for a fixed finite context family and prior disclosure sets. The shared
-  SHA256d/component-hash execution, actual signer distribution, adaptive disclosure
+  SHA256d/component-hash execution, production signer distribution, adaptive disclosure
   and classical versus quantum security remain distinct obligations. P11 adds
   exact source-shaped candidate/plan/cache results and a fixed-family two-layer
   hash reduction. P12 adds exact fresh-table first-success laws, joint zero-key
-  fiber bounds and a lazy arbitrary-byte SHA reduction. Connecting these results
-  to adaptive contexts/disclosures and the literal protocol simulator remains open.
+  fiber bounds and a lazy arbitrary-byte SHA reduction. P13 supplies the literal
+  guarded signing simulator; P14 proves its concrete
+  forger bound and heterogeneous independent-challenge composition. Connecting that
+  game to adaptive shared-SHA contexts and the deterministic production scan remains open.
 - **Verification tools:** Lean's kernel, its standard logical axioms, imported
   environments, and the external checking/build tools remain part of the trust
   boundary. An axiom audit does not discharge theorem hypotheses.
