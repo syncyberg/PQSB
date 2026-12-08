@@ -469,6 +469,19 @@ and virtual scan-prefix provenance; complete protocol soundness is still open.
 See [the P21 scope](lean/README.md#adaptive-signing-draws-and-old-target-counting)
 and [verification record](verification/p21.json).
 
+P22 chooses the verifier pool from the actual 113 queried root replies inside
+the original experiment and derives the complete physical pre/sign/post
+comparison, including signing exhaustion. Joint old/fresh target counting now
+has charge `(3*Qpre+Qpost)*alpha` for its precise virtual-history event. That
+event still needs the accepted-spend bridge: rejected signing words are hidden,
+and removing their receipts does not automatically preserve causal safety.
+A restored post cache and owner-sensitive first-access cut support this bridge.
+A public decoder extracts the base payload directly from witness bytes with 19
+charged hash queries; its derivability agrees with any payload matching that
+witness. Complete protocol soundness remains open. See
+[the P22 scope](lean/README.md#generated-execution-and-public-witness-decoding)
+and [verification record](verification/p22.json).
+
 ## Upstream gaps and what P0 closes
 
 This comparison is against the pinned commit, not every version of upstream.
