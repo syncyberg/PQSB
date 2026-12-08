@@ -529,6 +529,16 @@ classification and the complete same-game bound remain open. See
 [the P26 scope](lean/README.md#actual-acceptance-and-generated-game-comparisons)
 and [verification record](verification/p26.json).
 
+P27 connects the actual root-reply-driven signer and completed verifier to
+source execution, proves the retained exception is a visible event, and
+derives opening/tag authentication from literal honest derivability.
+The base winning classifier's extra reads are proved cached. All 22 new
+modules have individual kernel replays. Final probability assembly and
+native implementation correspondence remain open; legitimate released
+signature reuse is an explicit branch, not a negligible failure event. See
+[the P27 scope](lean/README.md#physical-program-visible-events-and-derived-authentication)
+and [verification record](verification/p27.json).
+
 ## Upstream gaps and what P0 closes
 
 This comparison is against the pinned commit, not every version of upstream.
