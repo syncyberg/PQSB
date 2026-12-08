@@ -1,10 +1,10 @@
 # PQSBImprove: fixed-script refinement to ECV
 
 This package contains our selection proofs and concrete byte-execution extensions.
-It imports the original
-`PQSB` library from the pinned Git submodule at `../upstream/PQSB/pqsb-lean`.
-It does not redefine or copy that library. Upstream results remain in namespace
-`PQSB`; our extensions use the `PQSBImprove` namespace.
+It imports the original `PQSB` and `Introspection` libraries from the two Lean
+projects in the pinned `../upstream/PQSB` Git submodule. It does not redefine or
+copy those libraries. Upstream results retain their original namespaces; our
+extensions use the `PQSBImprove` namespace.
 
 ## Integration with the upstream projects
 
@@ -17,7 +17,8 @@ The encoding extension also imports `PQSB.DER`: our byte parser is connected to
 upstream's original `derLen` and `pairsD`, without copying or changing them.
 
 The independent upstream `introspection-lean` package supplies abstract security
-theorems. It is not imported by this extension, and no theorem here instantiates
+theorems. P8 imports its literal HashChain verifier, request transcript and
+derivability relation. No theorem here yet instantiates
 `Introspection.Script.Construction.unforgeable`. The current bridge binds the
 complete Script's openings to a pool-model result and derives `ECV` facts using
 our message construction and explicit ECDSA operations. P6 supplies concrete
@@ -47,7 +48,11 @@ python3 scripts/p0/check_source.py
 Or run `lake build` from this directory after fetching the pinned dependencies.
 The manifests retain Lean 4.36.0 and upstream's exact Mathlib dependency revisions.
 The package uses a [Lake local path dependency](https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/),
-so upstream Lean sources are loaded directly from the submodule.
+so both upstream projects are loaded directly from the submodule. P8 adds the
+Introspection path dependency and its exact pinned VCVio, QuantumFoundations,
+PolyFun and CSLib revisions; common dependency revisions are unchanged. The
+HashChain adapter uses legacy imports because the pinned Introspection sources
+are legacy Lean modules; earlier proof modules remain unchanged.
 
 ## Proven refinement
 
@@ -552,7 +557,8 @@ bound requires an oracle/query argument, including the distribution of 256-bit
 digests reduced modulo the scalar order. Prior index knowledge is also stronger
 than value reuse: duplicate roots or colliding intermediates can let upstream's
 value-based hash-chain malleability relation reuse a value at another occurrence.
-A collision-conditioned or index-preserving reduction is still needed.
+P8 below supplies this deterministic reduction with explicit duplicate-secret and
+SHA256-collision cases. Their security probabilities remain separate obligations.
 
 The [P7 record](../verification/p7.json) records exact proof, audit, replay, and
 test evidence. Native hash/parser/spending comparisons are finite validation.
@@ -576,6 +582,85 @@ code, ignoring the script Boolean; the spending oracle uses
 `VERIFY_ALL_PRE_TAPROOT` without relay-policy flags.
 `tests/transactions.py` builds the `TransactionRunner` executable for reproducible
 native execution; its speedup changes only the test execution path.
+
+## Source generation and upstream composition
+
+P8's source-shaped `Generator.Source` independently models the fixed schedule's
+label/depth bookkeeping, commitment loading, Script-number/push encoding, and
+gate emission. It does not import the existing construction's opcode tables.
+`Generator.script_eq_fullBytes` proves that for every 113-element typed commitment
+pool, every public key of at most 75 bytes, and each supported first limit,
+this generator returns exactly the previously verified full script.
+`generated_decodes` connects its output to the proved parser.
+
+`tests/source_generator.py` extracts the pinned `events`, `script_of`, `push`,
+`num` and `encode_num` functions in place. Its symbolic instrumentation checks
+304 templates (four limits times 76 key lengths), each containing 113 opaque
+commitment holes. It also checks 256 numeric values, 24 concrete scripts and
+286 Lean requests, with zero mismatches. Source-file and normalized AST hashes
+are recorded. This strengthens external source correspondence without claiming
+a verified Python frontend, runtime or native compiler.
+
+`Transaction.verifyGenerated_eq_concrete` connects the source-generated raw-byte
+checker to the P7 checker. `generated_spend_released_sound` retains the same prepared
+transaction, witness, execution trace and collision cases. The following modules
+extend that same trace toward the security game:
+
+| Module | Proved connection |
+| --- | --- |
+| `Segwit.Knowledge` | Value knowledge becomes occurrence knowledge, or an explicit selected duplicate secret or SHA256 tag collision; no global byte injectivity is assumed. |
+| `Security.HashChain` | Concrete HASH160/tag operations equal the pinned upstream commit, honest value and opening checks. Literal upstream derivability implies the actual witness values are known from honest prior requests. |
+| `Security.Payload` | The actual eight frame openings and three witness tags form one eleven-component upstream payload. Verification is equivalent to the checked hashes and accepted indexed arrangement; malleability membership is equivalent to verification plus derivability of those same bytes. |
+| `Security.Release` | An authenticated actual payload equals the reference payload at its own selected indices. Its released transcript is honest, with disjoint sets of 8 openings and 3 tags. |
+| `Transaction.KnowledgeSoundness`, `UpstreamSoundness` and `ReleasedSoundness` | Raw accepted spending bytes imply the full execution facts plus the literal base payload, and for any honest prior transcript, either nonderivability or the precise prior-count/duplicate/collision outcome. The authenticated branch carries the same actual payload's honest release. |
+
+The secret sampler is arbitrary in these deterministic statements. There is no
+uniform sampler on infinite byte lists, and no substitution of an assumed base
+security theorem for the required proof. The nonderivable event must still be
+bounded in an appropriate hash-chain experiment. The existing upstream API uses
+one common output type for every chain link, whereas the concrete two-link path
+has 32-byte SHA256 intermediates and 20-byte RIPEMD160 commitments. A uniform
+sampler on a union of those ranges does not implement either actual query type.
+The probability model must address this difference explicitly.
+
+`Curve.WordCounting` lifts the earlier scalar-reduction fiber results to finite
+word-event probabilities, including weighted mixtures and arbitrary dependence
+within the alternative table. `Security.FixedQueries` proves the exact bijection
+between one uniform table on `(Fin 9 × UInt8)` and the product of its non-ALL
+answers and nine ALL answers. Conditional and total probability identities
+preserve shared contexts between adjacent gates. The 2,304 distinct actual
+BIP143 preimages give a bijective relabeling of that experiment. The resulting
+prior-count bound is `count / n^9 + reductionBias`, where
+`reductionBias < 2^-123`.
+
+This experiment fixes the component hashes, transaction, pool, public key and
+prior sets before sampling the table. It does not cover adaptive transaction
+choice, previously answered ALL queries, component hashes from the same oracle,
+or SHA256d's two-stage use of SHA256. A uniform table is an ideal security model,
+not a property proved of concrete SHA256 outputs.
+
+The production signer's source exposes additional concrete obligations:
+
+- `p2wsh.Lock.generate` samples one offset in each of 113 permuted, separated
+  cells. Its `spread` is between `2^244` and `2^245`; it is not a uniform scalar
+  over `2^256` possibilities. Commitment collisions cause setup to raise an
+  error, so conditioning on successful setup is a separate distribution step.
+- The production loops enumerate sequence/locktime candidates. The Python loop,
+  accelerated solver and optional first-arriving hybrid search are not the
+  uniform nonce vector in `Introspection.Script.Basic`.
+- The four covered levels use an arrangement cap of one. `assign` checks the
+  first plan's arrangement count and `witness` checks it again. This cap does
+  not bound nonce-search retries. Proving the source enumerator and first-found
+  selection law is required before using multiplicity one for all honest releases.
+- The ordinary signature uses deterministic RFC6979/HMAC nonce generation.
+  Its source behavior and the complete signing distribution are additional
+  inputs to `Simulatable`; finite signing fixtures do not discharge them.
+
+The [P8 record](../verification/p8.json) separates universal Lean theorems,
+external symbolic-source checks, and the still-open composition obligations.
+Its complete imported extension audit covers 1,429 theorem constants, with only
+the three standard axioms. All 12 new proof modules pass individual kernel replays.
+The two pinned upstream packages remain unmodified.
 
 ## What was missing upstream and what is now proved
 
@@ -614,19 +699,21 @@ no unexpected logical axioms were used; it does not remove any of these premises
 | T3 | Key length, [PublicKey.lean](PQSBImprove/Encoding/PublicKey.lean), and [DecodeProofs.lean](PQSBImprove/Curve/DecodeProofs.lean) | P4 proves 33/65-byte envelope length. P6 proves exact in-range coordinate interpretation, compressed/full/hybrid decoder soundness and completeness, and nonzero curve-point construction. Universal correspondence to Core's C parser remains open; direct native-parser differential tests are finite evidence. |
 | T4 | Commitment loading and original occurrence indices | Loading is proved for arbitrary typed pools. P7 lifts the same depth transcript to unique `Fin 113` labels and authenticates openings/tags against their selected reference occurrences or exhibits collisions. Repeated commitment values are allowed. Only the older entry-model corollary needs value uniqueness. Python-generator correspondence remains T6. |
 | T5 | [Raw transaction soundness](PQSBImprove/Transaction/CountingSoundness.lean) and [resource bounds](PQSBImprove/Segwit/Resources.lean) | P7 composes canonical raw parsing, outpoint/amount/witness association, native P2WSH binding, concrete hashes/curve, all 33 ECV facts and indexed counting. Script, opcode, stack and element limits are proved for the fixed construction. Universal Core acceptance to reference execution is unproved, including flags and optimized native cryptography. Unsupported reference opcodes fail. Honest-signing completeness is separate. |
-| T6 | [Source fixtures](../scripts/p0/check_source.py), [full-script tests](../tests/segwit.py), and [encoding tests](../tests/encoding.py) | Lean proves generic encoding/decoding, loading, and DER/key structural properties. Finite fixtures compare Python/Lean bytes and Core behavior. Python, extraction, test runners, and the native verifier remain external evidence. Universal Python-generator and Core correspondence are unproved. Synthetic crypto carries no cryptographic assurance. |
-| T7 | Concrete counting and abstract security composition | P7 fully instantiates `CurveData`, reduced-x fibers, special-r/threshold facts and the upstream tagged count. The same accepted transcript satisfies the counted predicate, with explicit fixed-prior sets and undisclosed-index events. `ForgerBound`, `Simulatable`, hash-chain knowledge/collision reductions, oracle/query distributions, signing distribution and retry assumptions remain uninstantiated. A fixed-table cardinality bound is not an adaptive security theorem. |
+| T6 | [Source generator](PQSBImprove/Generator/Refinement.lean) and [extracted templates](../tests/source_generator.py) | P8 proves arbitrary-payload equality of the independent source-shaped Lean generator and the verified full script. The 304 extracted symbolic templates, 256 numeric checks and 24 concrete scripts have zero mismatches. Python extraction/runtime/compiler correspondence and universal Core refinement remain open. No upstream source is copied or modified. |
+| T7 | Concrete counting and abstract security composition | Concrete curve/counting premises are closed. P8 adds literal upstream HashChain payload/derivability/release connections and exact finite fixed-query probability identities. Heterogeneous hash ranges, adaptive queries, shared-oracle component hashes, actual signer distribution, `ForgerBound`, `Simulatable` and the composed bound remain open. |
 | T8 | Lean 4.36.0, imported environments, audits, and module replays | Trust remains in the kernel and its standard axioms `propext`, `Classical.choice`, and `Quot.sound`, along with the toolchain/artifacts used to check them. Individual `leanchecker` replays use imported environments; they are not a second independent kernel implementation or a fresh replay of every dependency. A Git pin fixes provenance, not correctness. |
-| T9 | Positional authentication in [TagProvenance.lean](PQSBImprove/Segwit/TagProvenance.lean) | Each actual opening/tag is bound to the same selected original occurrence. P7 turns concrete hash equality into exact reference-byte provenance or an explicit collision; no value distinctness premise is added. Duplicate values still matter for the separate security-game mapping from value-based malleability to prior index knowledge. |
+| T9 | Positional authentication and [value knowledge](PQSBImprove/Segwit/Knowledge.lean) | Each actual opening/tag is authenticated to its selected occurrence or exposes a hash collision. P8 proves upstream derivability yields indexed knowledge or explicit duplicate-reference/SHA256-collision exceptions. The reduction does not assume prior index knowledge, global injectivity or a security probability for those exceptions. |
 | T10 | Concrete primes and group order in [Primality.lean](PQSBImprove/ECDSA/Primality.lean), [Field.lean](PQSBImprove/Curve/Field.lean), and [Cardinality.lean](PQSBImprove/Curve/Cardinality.lean) | Closed inside Lean: both coordinate/scalar primes, the generator order, whole curve-group cardinality, scalar module, and generator bijection are proved. No external primality, cofactor, order, or Hasse premise is used. Refinement of optimized native arithmetic remains T5/T6. |
 | T11 | UTXO snapshot and ledger state | Complete outpoint matching, first-match lookup, selected amount and witness association are proved. The supplied snapshot is not proved authentic, unique, unspent, or connected to a valid chain. Monetary, transaction-wide and block validity checks are not part of this local spending checker. |
+| T12 | Production key generation and signing search | Separated-cell offsets, permutation, setup-abort conditioning, deterministic sequence/locktime enumeration, first-found arrangement selection, cap-one filtering and ordinary RFC6979 signing must match the game. Upstream uniform nonce and homogeneous output sampling cannot be silently substituted. Quantum-query security and uncapped retries remain separate. |
 
 The current deterministic claim is: **acceptance by the concrete raw-byte reference
 checker either exposes an explicit commitment/script hash collision or yields one
 complete authenticated transcript satisfying upstream's concrete-curve counting
 predicate.** The transcript includes all 33 ECV facts, exact DER constraints,
 separator/hash-type messages, ordinary signature, and selected original indices.
-Arbitrary prior disclosure sets yield a counted case or an undisclosed-index event.
+P8 additionally maps the same values to literal upstream verification and
+derivability, with explicit duplicate/collision exceptions and an honest release.
 This is not a theorem about arbitrary Core acceptance, full unforgeability, or
 quantum security.
 
@@ -662,9 +749,9 @@ Continue with these explicit obligations:
 
 1. Prove implementation correspondence for the exact generator, interpreter and
    cryptographic call paths, keeping source/ABI/compiler trust visible.
-2. Connect value-based hash-chain malleability to the indexed prior-disclosure
-   cases, accounting for duplicate values and collisions rather than assuming
-   prior index knowledge from script acceptance.
+2. Bound the remaining duplicate-secret, collision and nonderivable events in a
+   faithful heterogeneous hash-chain game. The value-to-index reduction and
+   actual honest release are proved; their probability assumptions are not.
 3. Instantiate `ForgerBound` and `Simulatable` with the actual transaction/hash
    queries, distributions and retry model, then compose the classical bound.
 
@@ -680,6 +767,8 @@ P6 had 759, including generated auxiliary declarations. All eight P6 modules
 passed individual kernel replay; results are recorded in `verification/p6.json`.
 P7 has 1,166 audited theorem constants and 24 passing individual module replays;
 its failed namespace-batch tool run is recorded separately in `verification/p7.json`.
+P8 has 1,429 audited constants and 12 passing individual module replays; the
+namespace-wide checker batch is not used.
 All audited dependencies are limited to
 `propext`, `Classical.choice`, and `Quot.sound`. Individual `leanchecker` replays use
 the imported environments; they are not independent kernel implementations or
@@ -690,5 +779,6 @@ fresh replays of all dependencies. Historical milestone records remain in
 [`verification/p3.json`](../verification/p3.json),
 [`verification/p4.json`](../verification/p4.json), and
 [`verification/p5.json`](../verification/p5.json), and
-[`verification/p6.json`](../verification/p6.json); this continuation is recorded in
-[`verification/p7.json`](../verification/p7.json).
+[`verification/p6.json`](../verification/p6.json), and
+[`verification/p7.json`](../verification/p7.json); this continuation is recorded in
+[`verification/p8.json`](../verification/p8.json).

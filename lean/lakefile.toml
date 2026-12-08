@@ -5,6 +5,10 @@ defaultTargets = ["PQSBImprove"]
 name = "pqsb"
 path = "../upstream/PQSB/pqsb-lean"
 
+[[require]]
+name = "introspection"
+path = "../upstream/PQSB/Paper/introspection-lean"
+
 [[lean_lib]]
 name = "PQSBImprove"
 
