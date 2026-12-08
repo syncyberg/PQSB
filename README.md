@@ -411,6 +411,17 @@ The shared-oracle full-game composition, predictable prequeries and native
 implementation correspondence remain open. See [the P16 scope](lean/README.md#actual-prefix-selection-and-fixed-schedule-simulation)
 and [verification record](verification/p16.json).
 
+P17 connects the same completed accepted trace to actual prefix counting, with
+explicit receipt and coupling requirements. It proves the joint generated-key
+loading law and confines honest source search and replies to the actual key
+queries. Public transaction challenge programs retain the original shared SHA
+table and cost at most 24 raw queries per challenge; their two base reductions
+have the concrete generated-key bound. Successful prequery exposure and cache
+refresh preserve the full first-success release with a query-count error.
+The joint real-signing/accepted-spend probability theorem and native refinement
+remain open. See [the P17 scope](lean/README.md#actual-accepted-prefixes-and-shared-byte-base-reductions)
+and [verification record](verification/p17.json).
+
 ## Upstream gaps and what P0 closes
 
 This comparison is against the pinned commit, not every version of upstream.
@@ -473,8 +484,9 @@ relation, or from structural script soundness to complete PQSB security.
   query-limited rejection coupling, and replaces unqueried representative
   collisions with actual raw query events. P16 adds exact first-block prefix
   locality, all-mode component selectors, actual generated-pool locality and
-  public fixed-schedule signing simulation; their full-game composition is still
-  required.
+  public fixed-schedule signing simulation. P17 supplies accepted-prefix counting,
+  generated source locality, public shared-byte base reductions and successful
+  prequery/cache-refresh bounds. Their full-game composition is still required.
 - **Verification tools:** Lean's kernel, its standard logical axioms, imported
   environments, and the external checking/build tools remain part of the trust
   boundary. An axiom audit does not discharge theorem hypotheses.
