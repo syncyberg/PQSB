@@ -6,7 +6,7 @@ import re
 import subprocess
 import sys
 
-ROOT = Path(__file__).resolve().parents[2]
+from layout import BASELINE, ROOT, check_upstream
 PRIVATE_PARTS = {'jcbase', 'artifacts', '.git', '.ssh', '.lake', 'target', 'node_modules', '__pycache__'}
 PRIVATE_NAMES = {'LOCK.json', 'DEPOSIT.key.json', 'key.json', 'KEY.json', 'credentials.json', '.DS_Store'}
 DOCUMENT_SUFFIXES = {'.md', '.txt', '.rst', '.adoc', '.tex', '.bib', '.html'}
@@ -18,14 +18,27 @@ TOKEN = re.compile(r'\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,
 
 
 def audit():
-    names = subprocess.check_output(['git', 'ls-files', '-z'], cwd=ROOT).decode().split('\0')
+    entries = subprocess.check_output(['git', 'ls-files', '--stage', '-z'], cwd=ROOT).decode().split('\0')
     issues = []
     documents = 0
     files = 0
-    for name in filter(None, names):
+    submodules = []
+    for entry in filter(None, entries):
+        metadata, name = entry.split('\t', 1)
+        mode, oid, stage = metadata.split()
+        if stage != '0':
+            issues.append({'path': name, 'reason': 'unresolved index entry'})
+            continue
+        if mode == '160000':
+            submodules.append({'path': name, 'commit': oid})
+            if name != 'upstream/PQSB' or oid != BASELINE:
+                issues.append({'path': name, 'reason': 'unexpected submodule pin'})
+            continue
         files += 1
         path = Path(name)
         suffix = path.suffix.lower()
+        if path.parts[0] in {'Paper', 'pqsb-lean', 'pqai-btc-everything', 'upstream'}:
+            issues.append({'path': name, 'reason': 'vendored upstream content outside its gitlink'})
         if (set(path.parts) & PRIVATE_PARTS or path.name in PRIVATE_NAMES
                 or path.name.startswith(('id_rsa', 'id_ed25519'))
                 or path.name.startswith('.env') and path.name not in {'.env.example', '.env.sample'}
@@ -44,7 +57,14 @@ def audit():
                                 (PRIVATE_KEY, 'private key material'), (TOKEN, 'credential-like token')):
             if pattern.search(content):
                 issues.append({'path': name, 'reason': reason})
-    result = {'tracked_files': files, 'text_documents_checked': documents, 'issues': issues}
+    if len(submodules) != 1:
+        issues.append({'path': 'upstream/PQSB', 'reason': 'expected one pinned upstream submodule'})
+    try:
+        check_upstream()
+    except SystemExit as error:
+        issues.append({'path': 'upstream/PQSB', 'reason': str(error)})
+    result = {'tracked_files': files, 'submodules': submodules,
+              'text_documents_checked': documents, 'issues': issues}
     print(json.dumps(result, indent=2))
     return bool(issues)
 

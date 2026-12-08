@@ -1,0 +1,9 @@
+name = "pqsb_improve"
+defaultTargets = ["PQSBImprove"]
+
+[[require]]
+name = "pqsb"
+path = "../upstream/PQSB/pqsb-lean"
+
+[[lean_lib]]
+name = "PQSBImprove"

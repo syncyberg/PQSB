@@ -2,17 +2,17 @@
 """Check the Lean opcode certificate against the pinned Python lock generator."""
 import hashlib
 import json
-from pathlib import Path
 import re
 import sys
 
-ROOT = Path(__file__).resolve().parents[2]
-APP = ROOT / 'pqai-btc-everything/implementation-app'
+from layout import APP, ROOT, check_upstream
+
+check_upstream()
 sys.path.insert(0, str(APP))
 from qsb2 import p2wsh_tags as tags
 from qsb2.script import OP_2DROP, OP_CODESEPARATOR, parse
 
-cert = ROOT / 'pqsb-lean/PQSB/Selection/SourceCertificate.lean'
+cert = ROOT / 'lean/PQSBImprove/Selection/SourceCertificate.lean'
 source = cert.read_text()
 match = re.search(r'def sourceSelectionBytes : List UInt8 :=\s*\[([^]]*)\]', source)
 assert match is not None, 'missing literal certificate'

@@ -1,0 +1,3 @@
+[submodule "upstream/PQSB"]
+	path = upstream/PQSB
+	url = https://github.com/EspressoSystems/PQSB.git

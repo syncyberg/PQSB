@@ -1,0 +1,15 @@
+diff --git a/pqai-btc-everything/implementation-app/qsb2/model.py b/pqai-btc-everything/implementation-app/qsb2/model.py
+index ff9c7fb..1cd2149 100644
+--- a/pqai-btc-everything/implementation-app/qsb2/model.py
++++ b/pqai-btc-everything/implementation-app/qsb2/model.py
+@@ -79,7 +79,9 @@ def run(script, stack, tx, index, amount=None, legacy=True):
+                 if len(stack) < 2: raise Fail('the stack ran out')
+                 stack[-1], stack[-2] = stack[-2], stack[-1]
+             elif o in (OP_PICK, OP_ROLL):
+-                n = decode_num(pop())
++                argument = pop()
++                if len(argument) > 4: raise Fail(f'a number over 4 bytes at byte {here}')
++                n = decode_num(argument)
+                 if not 0 <= n < len(stack): raise Fail(f'{"OP_PICK" if o == OP_PICK else "OP_ROLL"} of {n} at byte {here}')
+                 stack.append(stack[-1 - n] if o == OP_PICK else stack.pop(-1 - n))
+             elif o == OP_SIZE:

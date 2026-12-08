@@ -5,16 +5,14 @@ import argparse
 import datetime
 import hashlib
 import json
-from pathlib import Path
 import subprocess
 import time
 
-ROOT = Path(__file__).resolve().parents[2]
-PROJECTS = {"pqsb": ROOT / "pqsb-lean", "introspection": ROOT / "Paper/introspection-lean"}
-BASELINE = "3580b122962cca4089b92ae11cbd0ab1791682c5"
+from layout import BASELINE, PROJECTS, ROOT, check_upstream
 
 
 def run(project, cache, label):
+    check_upstream()
     directory = PROJECTS[project]
     evidence = ROOT / "artifacts/p0" / project / label
     evidence.mkdir(parents=True, exist_ok=False)
@@ -47,6 +45,7 @@ def run(project, cache, label):
         print(f"{project}: {name} exited {result.returncode}", flush=True)
         if result.returncode:
             return result.returncode
+    check_upstream()
     return 0
 
 

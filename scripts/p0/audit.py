@@ -5,12 +5,14 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[2]
+from layout import PROJECTS, check_upstream
+
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('project', choices=['pqsb', 'introspection'])
+parser.add_argument('project', choices=PROJECTS)
 args = parser.parse_args()
-namespace = 'PQSB' if args.project == 'pqsb' else 'Introspection'
-project = ROOT / ('pqsb-lean' if args.project == 'pqsb' else 'Paper/introspection-lean')
+check_upstream()
+namespace = {'pqsb': 'PQSB', 'introspection': 'Introspection', 'selection': 'PQSBImprove'}[args.project]
+project = PROJECTS[args.project]
 source = '''import NAMESPACE
 import Lean.Util.CollectAxioms
 open Lean Elab Command

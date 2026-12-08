@@ -23,109 +23,110 @@
   "axiom_audit": {
     "original_pqsb_theorem_constants": 825,
     "introspection_theorem_constants": 1064,
-    "pqsb_with_selection_theorem_constants": 996,
     "allowed_axioms": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "note": "Counts include generated auxiliary theorem declarations."
+    "note": "Counts include generated auxiliary theorem declarations and are scoped to each project namespace. The historical combined count is from the pre-submodule layout.",
+    "historical_combined_pqsb_theorem_constants": 996,
+    "selection_extension_theorem_constants": 170
   },
   "kernel_replay": [
     {
-      "module": "PQSB.Selection.ModelBridge",
+      "module": "PQSBImprove.Selection.ModelBridge",
       "exit_code": 0,
-      "seconds": 5.679,
+      "seconds": 6.007,
       "output": "",
       "command": [
         "lake",
         "env",
         "leanchecker",
-        "PQSB.Selection.ModelBridge"
+        "PQSBImprove.Selection.ModelBridge"
       ]
     },
     {
-      "module": "PQSB.Selection.Opcodes",
+      "module": "PQSBImprove.Selection.Opcodes",
       "exit_code": 0,
-      "seconds": 4.434,
+      "seconds": 4.645,
       "output": "",
       "command": [
         "lake",
         "env",
         "leanchecker",
-        "PQSB.Selection.Opcodes"
+        "PQSBImprove.Selection.Opcodes"
       ]
     },
     {
-      "module": "PQSB.Selection.PoolIsolation",
+      "module": "PQSBImprove.Selection.PoolIsolation",
       "exit_code": 0,
-      "seconds": 4.484,
+      "seconds": 4.412,
       "output": "",
       "command": [
         "lake",
         "env",
         "leanchecker",
-        "PQSB.Selection.PoolIsolation"
+        "PQSBImprove.Selection.PoolIsolation"
       ]
     },
     {
-      "module": "PQSB.Selection.ProgramBridge",
+      "module": "PQSBImprove.Selection.ProgramBridge",
       "exit_code": 0,
-      "seconds": 4.423,
+      "seconds": 4.65,
       "output": "",
       "command": [
         "lake",
         "env",
         "leanchecker",
-        "PQSB.Selection.ProgramBridge"
+        "PQSBImprove.Selection.ProgramBridge"
       ]
     },
     {
-      "module": "PQSB.Selection.ScriptSemantics",
+      "module": "PQSBImprove.Selection.ScriptSemantics",
       "exit_code": 0,
-      "seconds": 4.406,
+      "seconds": 5.063,
       "output": "",
       "command": [
         "lake",
         "env",
         "leanchecker",
-        "PQSB.Selection.ScriptSemantics"
+        "PQSBImprove.Selection.ScriptSemantics"
       ]
     },
     {
-      "module": "PQSB.Selection.SourceCertificate",
+      "module": "PQSBImprove.Selection.SourceCertificate",
       "exit_code": 0,
-      "seconds": 4.864,
+      "seconds": 7.598,
       "output": "",
       "command": [
         "lake",
         "env",
         "leanchecker",
-        "PQSB.Selection.SourceCertificate"
+        "PQSBImprove.Selection.SourceCertificate"
       ]
     },
     {
-      "module": "PQSB.Selection.TraceBridge",
+      "module": "PQSBImprove.Selection.TraceBridge",
       "exit_code": 0,
-      "seconds": 4.5,
+      "seconds": 4.996,
       "output": "",
       "command": [
         "lake",
         "env",
         "leanchecker",
-        "PQSB.Selection.TraceBridge"
+        "PQSBImprove.Selection.TraceBridge"
       ]
     },
     {
-      "module": "PQSB.Selection.VerifiedSelection",
+      "module": "PQSBImprove.Selection.VerifiedSelection",
       "exit_code": 0,
-      "seconds": 4.952,
+      "seconds": 4.787,
       "output": "",
       "command": [
         "lake",
         "env",
         "leanchecker",
-        "PQSB.Selection.VerifiedSelection"
+        "PQSBImprove.Selection.VerifiedSelection"
       ]
     }
   ],
@@ -155,10 +156,109 @@
       "source_certificate": "matches",
       "numeric_read_cases": 22,
       "numeric_read_mismatches": 0
+    },
+    "submodule_layout_checks": {
+      "pqsb": {
+        "project": "upstream/PQSB/pqsb-lean",
+        "steps": [
+          {
+            "name": "version",
+            "command": [
+              "lake",
+              "env",
+              "lean",
+              "--version"
+            ],
+            "exit_code": 0,
+            "seconds": 0.677
+          },
+          {
+            "name": "build",
+            "command": [
+              "lake",
+              "build"
+            ],
+            "exit_code": 0,
+            "seconds": 2.426
+          }
+        ]
+      },
+      "introspection": {
+        "project": "upstream/PQSB/Paper/introspection-lean",
+        "steps": [
+          {
+            "name": "version",
+            "command": [
+              "lake",
+              "env",
+              "lean",
+              "--version"
+            ],
+            "exit_code": 0,
+            "seconds": 2.596
+          },
+          {
+            "name": "build",
+            "command": [
+              "lake",
+              "build"
+            ],
+            "exit_code": 0,
+            "seconds": 2.119
+          },
+          {
+            "name": "upstream-audit",
+            "command": [
+              "lake",
+              "env",
+              "lean",
+              "Audit.lean"
+            ],
+            "exit_code": 0,
+            "seconds": 11.302
+          }
+        ]
+      },
+      "selection": {
+        "project": "lean",
+        "steps": [
+          {
+            "name": "version",
+            "command": [
+              "lake",
+              "env",
+              "lean",
+              "--version"
+            ],
+            "exit_code": 0,
+            "seconds": 0.721
+          },
+          {
+            "name": "cache",
+            "command": [
+              "lake",
+              "exe",
+              "cache",
+              "get"
+            ],
+            "exit_code": 0,
+            "seconds": 6.579
+          },
+          {
+            "name": "build",
+            "command": [
+              "lake",
+              "build"
+            ],
+            "exit_code": 0,
+            "seconds": 0.923
+          }
+        ]
+      }
     }
   },
   "source_certificate": {
-    "source": "pqai-btc-everything/implementation-app/qsb2/p2wsh_tags.py",
+    "source": "upstream/PQSB/pqai-btc-everything/implementation-app/qsb2/p2wsh_tags.py",
     "source_sha256": "d6163be7b8c72ff3f952419586f693b227bd1cc40e640838d710506fa7ad020e",
     "selection_sha256": "25fac38318096f8106a12992be3d8a169371fce95e631e84af7446af7e56380b",
     "selection_hex": "028f007a01777a01737a6f94947a029b007aa6887a017379a9887a017579a9880286007a01787a6e94907a0295007aa6887a017879a988017f7a017b7a6e94907a0291007aa6887a017b79a9887a017d79a9887a017f79a9887a02810079a9880283007a7a02840079a988",
@@ -198,14 +298,14 @@
     ]
   },
   "proof_sources_sha256": {
-    "pqsb-lean/PQSB/Selection/ModelBridge.lean": "0c5b6ac214564ac215f4b85a90898b9d800d107c2a26a0a652d50654d2d9853e",
-    "pqsb-lean/PQSB/Selection/Opcodes.lean": "7ae68af3585b013215e468d5ddd6eeded2df8ce4ae407bc78d7a2e37db3b9531",
-    "pqsb-lean/PQSB/Selection/PoolIsolation.lean": "9418393b22376f2cf98fa2cecb9f42083d4f32f97130ff73fb5e64f3b80935c7",
-    "pqsb-lean/PQSB/Selection/ProgramBridge.lean": "6ffa7fb790bd0b1e673d9d77ff5129c264d0a203b15e2283b5b30e8bc51ea568",
-    "pqsb-lean/PQSB/Selection/ScriptSemantics.lean": "3e35c9c7ecd9cb75076ab91817d54437c342fc16d1b98e6ad47c4d6ffb0538f9",
-    "pqsb-lean/PQSB/Selection/SourceCertificate.lean": "dec7e3e2b9afe55b437a2205823ed9fb96ee73af989167bdd7478a3c31ab3e1c",
-    "pqsb-lean/PQSB/Selection/TraceBridge.lean": "ef32d61f075177261c2ce3f3d9e908e1e6944f12d5768ec2cea3098041331864",
-    "pqsb-lean/PQSB/Selection/VerifiedSelection.lean": "562f54a330e63ed03c18821fa3d6c1afab0ae343b86afc397b910c3284be7d1a"
+    "lean/PQSBImprove/Selection/ModelBridge.lean": "7d7ade5c6a8a5e949d8db8eca4b0793daeeaeadddf8fc18729b9b4c874dffe83",
+    "lean/PQSBImprove/Selection/Opcodes.lean": "fc3ca37de2a31f152bae32c26839bde472671f39476ddac499ad8a9447e226b1",
+    "lean/PQSBImprove/Selection/PoolIsolation.lean": "ef5d664760d23380fd4e09ba138472ec6cab7aeac64a0fdd0257795497eb2ac5",
+    "lean/PQSBImprove/Selection/ProgramBridge.lean": "eee5ebcb9a74a501b42bd480eab5e887b627845e119e9e9750f87f8702492ba8",
+    "lean/PQSBImprove/Selection/ScriptSemantics.lean": "85b113172f7519480f9cb1e4d8e1833caef2d5d76843a9dd949196cfd25cfce3",
+    "lean/PQSBImprove/Selection/SourceCertificate.lean": "8251e689c9151d10c2fc1e042784ac6677a91f79defeee2de6d4a70587b796b3",
+    "lean/PQSBImprove/Selection/TraceBridge.lean": "8efbcd9ff8a29818aebe84ed5e066b89109b4273d49ea9a5e205e96c3f7847ae",
+    "lean/PQSBImprove/Selection/VerifiedSelection.lean": "27865e6003d4806592e7217094c551271ab15611aca1ad825b9259f13708aadf"
   },
   "remaining_interfaces": [
     "Script number codec round trip",
@@ -221,6 +321,23 @@
   "publication": {
     "private_notes_and_raw_evidence_excluded": true,
     "upstream_license_preserved": true,
-    "history": "A new root commit containing the reviewed source snapshot; private development branches are not published."
+    "history": "The initial snapshot remains in history. The current tree references all upstream material through a pinned gitlink and contains only independent extensions, patches, and validation tools."
+  },
+  "upstream_submodule": {
+    "path": "upstream/PQSB",
+    "url": "https://github.com/EspressoSystems/PQSB.git",
+    "commit": "3580b122962cca4089b92ae11cbd0ab1791682c5",
+    "tracked_source_modifications": false
+  },
+  "extension": {
+    "package": "pqsb_improve",
+    "library": "PQSBImprove",
+    "namespace": "PQSBImprove.Selection",
+    "dependency": "../upstream/PQSB/pqsb-lean"
+  },
+  "implementation_patch": {
+    "path": "patches/pick-roll-number-limit.patch",
+    "sha256": "025b9ff23e2dd2340cd57209891424e1cd86ca9abcbcd6711d792e7de8c7c2fe",
+    "applied_to": "Temporary ignored test workspace; never to the submodule"
   }
 }
