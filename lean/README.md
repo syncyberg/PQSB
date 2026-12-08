@@ -20,9 +20,10 @@ The independent upstream `introspection-lean` package supplies abstract security
 theorems. It is not imported by this extension, and no theorem here instantiates
 `Introspection.Script.Construction.unforgeable`. The current bridge binds the
 complete Script's openings to a pool-model result and derives `ECV` facts using
-our message construction and explicit ECDSA operations. Concrete curve/hash
-instantiation, transaction-context correspondence, and security-game composition
-remain separate obligations.
+our message construction and explicit ECDSA operations. P6 supplies concrete
+secp256k1 points and key decoding. Hash implementation correspondence,
+transaction-context correspondence, and security-game composition remain separate
+obligations.
 
 Our Lean package is not distributed as a patch to upstream. The separate
 [Python patch](../patches/pick-roll-number-limit.patch) changes the interpreter's
@@ -343,18 +344,18 @@ factor arithmetic and recursive prime claims are checked in Lean. The certificat
 introduces no new axiom or native-decide dependency. This proves primality only:
 it does not prove that a concrete point group has that order.
 
-The remaining interpretation is explicit. `E` has `AddCommGroup` and
+The P5 interpretation is explicit. `E` has `AddCommGroup` and
 `Module (ZMod scalarOrder)` instances, with a decidable equality operation;
 the generator, coordinate map, and `PublicKey → Option E` decoder are parameters.
 These assumptions do not establish a secp256k1 group, its cardinality, cyclicity,
-or generator order. No coordinate-field bounds, square-root computation, or curve
-membership proof has been supplied. Hash160/RIPEMD160 and SHA256d are typed
-function parameters, not verified hash implementations.
+or generator order. P6 below supplies the concrete curve interpretation and
+decoding proofs. Hash160/RIPEMD160 and SHA256d remain typed function parameters,
+not verified hash implementations.
 
 Core normalizes high S before its underlying secp256k1 verifier. Our main backend
 checks the original parsed s; `verify_normalizeS` separately proves equal
-acceptance when `xc (-U) = xc U`. That symmetry still needs a concrete curve
-instantiation. The DER length bounds always refer to the original witness bytes.
+acceptance when `xc (-U) = xc U`. P6 proves that symmetry for the concrete affine
+coordinate map. The DER length bounds always refer to the original witness bytes.
 
 The caller supplies `Environment.transaction`; only a valid input index is
 enforced by its type. Its relationship to actual transaction bytes, the spent
@@ -382,6 +383,99 @@ The ECDSA suite has 14,949 requests: 14,641 exhaustive toy tuples, four complete
 synthetic spends, 300 operand/ordinary-signature rejections, and four changed-message
 rejections. Combined with the BIP143 suite, 16,678 new Lean requests and 2,100 new
 Core checks pass with zero mismatches. The existing P1–P4 suites also pass.
+
+## Concrete secp256k1 interpretation
+
+P6 uses the curve `y^2 = x^3 + 7` over `ZMod p`, with `p`, the standard
+generator coordinates, and the scalar order specified in
+[Standards for Efficient Cryptography 2 (SEC 2), version 2.0, section 2.4.1](https://www.secg.org/sec2-v2.pdf).
+The standard identifies the parameters; its stated cofactor is not used as a
+proof assumption. The coordinate-field prime is identified with upstream
+`PQSB.secpP` and proved using 22 explicit Lucas witnesses, checked by Lean.
+
+[`Curve/Point.lean`](PQSBImprove/Curve/Point.lean) instantiates pinned Mathlib's
+affine Weierstrass points and proved group law. It proves nonsingularity of every
+solution of this equation, constructs the standard nonzero generator, and defines
+the ECDSA x-coordinate by taking the coordinate-field representative and reducing
+it modulo the scalar order. Infinity has coordinate zero in the total map, but
+verification rejects it explicitly. Negation preserves the x-coordinate, so
+high-S normalization equivalence now holds for this actual map.
+
+[`Curve/GeneratorOrder.lean`](PQSBImprove/Curve/GeneratorOrder.lean) checks
+`scalarOrder • generator = 0` by kernel reduction of Mathlib's binary scalar
+multiplication. Scalar primality and the generator's nonzero proof then give
+`addOrderOf generator = scalarOrder`. No external scalar-multiplication result,
+native decision axiom, or assumed generator-order certificate is used.
+
+[`Curve/Cardinality.lean`](PQSBImprove/Curve/Cardinality.lean) proves the full
+point group has exactly `scalarOrder` elements. Each x has at most two y values,
+so the count is at most `2*p + 1 < 3*scalarOrder`. The generator's order divides
+that count, leaving cofactors one or two. A checked modular-power obstruction
+shows that `x^3 = -7` has no solution, excluding nonzero two-torsion; Cauchy's
+theorem then excludes cofactor two. This proves cofactor one without assuming
+SEC 2's assertion or a Hasse bound. Every point is annihilated by the scalar
+order, which constructs the concrete `Module (ZMod scalarOrder) Point` instance.
+Its scalar action is binary natural multiplication by the scalar's canonical
+value. The noncomputable finite enumeration is used only for proofs.
+
+[`Curve/Decode.lean`](PQSBImprove/Curve/Decode.lean) decodes compressed,
+uncompressed, and hybrid key envelopes. It checks the original x/y integers are
+below p, rather than silently reducing out-of-range encodings. Compressed keys
+use modular exponentiation to construct a square-root candidate; the decoder
+checks the resulting square, range, and requested parity before accepting.
+Full/hybrid keys retain the exact supplied y coordinate, including hybrid parity.
+The soundness theorem proves exact coordinate interpretation and curve membership
+even for directly constructed malformed envelopes.
+[`Curve/DecodeProofs.lean`](PQSBImprove/Curve/DecodeProofs.lean) proves the
+candidate construction recovers every valid compressed point using finite-field
+Fermat and parity. The decoder therefore has a universal soundness/completeness
+equivalence for valid coordinates matching an envelope. Accepted coordinates lift
+to a nonzero nonsingular affine point with the same coordinates. This is
+completeness against the defined encoding specification, not a proof that the
+Core C parser implements that specification.
+
+[`Curve/Soundness.lean`](PQSBImprove/Curve/Soundness.lean) fixes the generator,
+coordinate map, decoder, and group operations. It proves the standard generator
+gives a bijection from scalars to points, using upstream `smul_gen_injective` and
+the proved cardinality. This is not a discrete-log algorithm. Only typed hashes
+and the transaction context remain parameters of `Curve.environment`.
+
+[`Segwit.secp256k1_full_script_sound`](PQSBImprove/Segwit/CurveSoundness.lean)
+instantiates the complete P5 conclusion with that environment. All 32 gate ECV
+facts and the ordinary signature now refer to concrete secp256k1 points; the
+same theorem retains parsed integer ranges, DER bounds, exact suffix/hash-type
+messages, 44-item witness, and positional commitment binding. Direct
+`Curve.verify` operates on scalar-field values, so integer inputs cast to that
+helper reduce modulo the scalar order. Rejection of out-of-range original
+integers belongs to the byte frontend and the complete-script theorem.
+
+This closes the curve interpretation needed by the ECV backend. It does not yet
+construct upstream `PQSB.CurveData`: reduced-x fiber sets and their counting
+bounds, special-coordinate/threshold facts, and their use in the security proof
+remain uninstantiated. Hash algorithms, raw transaction/UTXO and P2WSH binding,
+Core implementation correspondence, and complete security composition remain open.
+There are no caller-supplied curve validity, curve order, generator order,
+decoder correctness, or verifier-soundness premises in the new top theorem.
+
+`python3 tests/curve.py` passes 3,773 Lean requests: 3,305 serialized keys, 140
+direct malformed envelopes, 168 concrete curve ECDSA cases (each also checks
+normalized S), and 160 DER/range frontend cases. A temporary C wrapper links the
+pinned native library and independently compares all 3,305 key-parser results
+and 160 signature results. Another 152 Core transaction fixtures cover actual
+signature integration. All have zero mismatches. Cases include strict field
+bounds, all headers, nonresidues, high S, zero/out-of-range scalars, infinity,
+negated keys, and deliberately constructed candidates whose x-coordinate exceeds
+the scalar order. The scalar helper intentionally reduces integer casts; the
+byte frontend rejects out-of-range encoded scalars. Native verification explicitly
+normalizes high S, as Core does.
+
+The 759-theorem extension audit and all eight new module kernel replays pass.
+Existing ECDSA, BIP143, and encoding regressions also pass. The
+[P6 record](../verification/p6.json) preserves exact counts and source hashes.
+The new tests exercise real curve arithmetic with supplied messages; they do not
+verify SHA/RIPEMD, universally relate Core to Lean, or replace the group-order
+proof. Complete PQSB runtime fixtures remain synthetic. Module replays still use
+imported environments, and the kernel TCB is unchanged.
 
 ## What was missing upstream and what is now proved
 
@@ -417,22 +511,22 @@ no unexpected logical axioms were used; it does not remove any of these premises
 | --- | --- | --- |
 | T1 | Concrete codec in [ScriptNum.lean](PQSBImprove/ScriptNum.lean) | Closed inside the Lean model: `decode_encode` holds for every integer; numeric reads enforce four bytes, negative zero is decoded as zero, and arithmetic may produce a five-byte result which a later numeric read rejects. `decodeOne_encoded` proves literal-push correspondence for the template range. Core C++ equivalence remains T5. |
 | T2 | `hashSize` and [ParsedCrypto.lean](PQSBImprove/Encoding/ParsedCrypto.lean) | P0–P3 require twenty-byte outputs explicitly. P4 derives that length from `Backend.hash : Bool → Bytes → Fin 20 → UInt8`. Concrete SHA/RIPEMD implementation correspondence remains open. No hash injectivity, collision resistance, or preimage resistance is assumed by the structural result. |
-| T3 | Key length and [PublicKey.lean](PQSBImprove/Encoding/PublicKey.lean) | Closed inside P4's parser-backed model: accepted envelope parsing implies 33/65-byte length, including hybrid parity checking. P0–P3 retain the abstract premise. Field bounds, decompression, curve membership, and concrete Core key-parser correspondence remain open; a parsed envelope is not yet a curve point. |
+| T3 | Key length, [PublicKey.lean](PQSBImprove/Encoding/PublicKey.lean), and [DecodeProofs.lean](PQSBImprove/Curve/DecodeProofs.lean) | P4 proves 33/65-byte envelope length. P6 proves exact in-range coordinate interpretation, compressed/full/hybrid decoder soundness and completeness, and nonzero curve-point construction. Universal correspondence to Core's C parser remains open; direct native-parser differential tests are finite evidence. |
 | T4 | Commitment loading in [CommitmentLoading.lean](PQSBImprove/CommitmentLoading.lean) | `loaded_prefix_refines` derives the entry stack by executing pushes for arbitrary `Fin 113 → Fin 20 → UInt8` inputs. Pool size and item length follow from the typed construction; preloaded-stack layout is no longer a premise. Mapping actual generator inputs to this typed construction remains T6. Pool uniqueness is still required only for the entry-model corollary. |
 | T5 | Executable bytes to `Eval` and [complete-script ECV soundness](PQSBImprove/Segwit/ECDSASoundness.lean) | Proved inside Lean for the fixed construction and stated interpretation. Core acceptance to Lean execution remains open, including flags, resource limits, concrete crypto, and transaction/UTXO association. P5's caller-supplied context is not derived from raw transaction bytes or the P2WSH script hash. Unsupported opcodes fail. This is conditional soundness, not completeness or honest-signing correctness. |
 | T6 | [Source fixtures](../scripts/p0/check_source.py), [full-script tests](../tests/segwit.py), and [encoding tests](../tests/encoding.py) | Lean proves generic encoding/decoding, loading, and DER/key structural properties. Finite fixtures compare Python/Lean bytes and Core behavior. Python, extraction, test runners, and the native verifier remain external evidence. Universal Python-generator and Core correspondence are unproved. Synthetic crypto carries no cryptographic assurance. |
-| T7 | Upstream algebra and abstract security models | P5 composes BIP143 construction and explicit ECDSA operations into all 33 `ECV` facts, retaining P4's `derLen`/`pairsD` constraints. Concrete curve-group/key-decoder/hash interpretation remains open. Then instantiate curve facts and `ForgerBound`/`Simulatable`, and justify the base-scheme, random-oracle, and signing-distribution assumptions. The abstract module does not establish group cardinality or generator order. |
+| T7 | Upstream algebra and abstract security models | P6 supplies the concrete curve group, generator, coordinate map, decoder, and all 33 `ECV` facts, retaining `derLen`/`pairsD`. Both generator order and full group cardinality are proved. Hash implementations and `PQSB.CurveData` reduced-x fibers/counting/threshold facts remain uninstantiated, as do `ForgerBound`/`Simulatable` and complete composition. Base-scheme, random-oracle, signing-distribution, and adversary assumptions still need justification. |
 | T8 | Lean 4.36.0, imported environments, audits, and module replays | Trust remains in the kernel and its standard axioms `propext`, `Classical.choice`, and `Quot.sound`, along with the toolchain/artifacts used to check them. Individual `leanchecker` replays use imported environments; they are not a second independent kernel implementation or a fresh replay of every dependency. A Git pin fixes provenance, not correctness. |
 | T9 | Selection-to-gate binding in [full_script_bound](PQSBImprove/Segwit/Binding.lean) | Closed inside Lean for the fixed construction: every gate opening is the same original witness byte string and hashes to its selected `es i`; each original tag input hashes to its selected `ts g`. The proof derives all pool hits, exact witness-suffix actions, and the 44-item length. No honest-layout, distinctness, or hash-injectivity premise is added. Concrete hashes and external implementation correspondence remain T2/T5/T6. |
-| T10 | Scalar primality in [Primality.lean](PQSBImprove/ECDSA/Primality.lean) | Closed: a kernel-checked Lucas certificate proves the concrete scalar order prime and transfers the result to upstream `secpQ`. No caller-supplied primality premise is needed by the P5 top theorem. Coordinate-field primality and concrete point-group facts are not consequences of this certificate. |
+| T10 | Concrete primes and group order in [Primality.lean](PQSBImprove/ECDSA/Primality.lean), [Field.lean](PQSBImprove/Curve/Field.lean), and [Cardinality.lean](PQSBImprove/Curve/Cardinality.lean) | Closed inside Lean: both coordinate/scalar primes, the generator order, whole curve-group cardinality, scalar module, and generator bijection are proved. No external primality, cofactor, order, or Hasse premise is used. Refinement of optimized native arithmetic remains T5/T6. |
 
 The meaningful claim today is: **given the stated interfaces and acceptance of
 our complete fixed script, the pool model returns the same selected commitments,
 and all eight gate frames plus the ordinary signature satisfy the exact verifier
 calls and stack conditions, with each opening and tag input bound to its selected
-commitment; P5 also derives parsed scalar ranges, upstream DER length bounds,
-and all 33 `ECV` facts using the modeled BIP143 messages and explicit ECDSA
-operations.** This is not arbitrary real Bitcoin transaction
+commitment; P6 also derives parsed scalar ranges, upstream DER length bounds,
+and all 33 `ECV` facts using modeled BIP143 messages and concrete secp256k1
+operations and decoding.** This is not arbitrary real Bitcoin transaction
 acceptance, complete protocol soundness, full unforgeability, or quantum security.
 
 ## Explicit interfaces and remaining work
@@ -443,10 +537,10 @@ explicit premises. The number codec is concrete and its round trip is proved.
 This is not a verification of the Python compiler,
 Bitcoin Core's parser or cryptographic implementation, or the complete PQSB security game.
 
-The next boundary is concrete curve-point interpretation and hash/context
-correspondence. DER/key-envelope parsing, numeric DER bounds, BIP143 construction,
-ECDSA-to-`ECV`, opening/tag correspondence, gate control flow, suffix contexts, and
-final stack conditions compose inside the P5 Lean model. Instantiating the
+The next boundary is hash/context and external implementation correspondence.
+DER/key parsing, concrete curve interpretation, numeric DER bounds, BIP143
+construction, ECDSA-to-`ECV`, opening/tag correspondence, gate control flow,
+suffix contexts, and final stack conditions compose inside the P6 Lean model. Instantiating the
 abstract security game, matching the signer's
 nonce distribution, quantum-query security, and other schedules remain separate work.
 The [upstream proof overview](https://github.com/EspressoSystems/PQSB/blob/3580b122962cca4089b92ae11cbd0ab1791682c5/pqsb-lean/README.md) documents its own
@@ -467,13 +561,12 @@ construction must supply the same authenticated openings and positions, all requ
 final stack/ordinary-signature condition. An existential pool run alone does not meet
 that criterion. Prioritize these obligations in this order:
 
-1. Instantiate the point decoder, group operations, generator, and coordinate
-   map with concrete secp256k1, proving coordinate validity and group facts.
-2. Connect hash implementations and the supplied BIP143 context to actual
+1. Connect hash implementations and the supplied BIP143 context to actual
    transaction bytes, spent outputs/amounts, and P2WSH script binding.
-3. Prove or explicitly delimit the Core-to-Lean and Python-generator correspondence.
-4. Instantiate the abstract security construction and compose its bounds for a
-   fixed parameter set, stating cryptographic and distributional premises.
+2. Prove or explicitly delimit the Core-to-Lean and Python-generator correspondence.
+3. Instantiate upstream `CurveData` and the abstract security construction, and
+   compose its bounds for a fixed parameter set, stating cryptographic and
+   distributional premises.
 
 No premise may simply restate the target soundness theorem. Core alignment,
 cryptographic assumptions, protocol soundness, and unforgeability must stay distinct.
@@ -482,9 +575,9 @@ Quantum-query security and additional schedules need their own results.
 The baseline audits covered 825 PQSB theorem constants and 1,064 Introspection
 theorem constants. Generated auxiliary theorem declarations are included.
 The P0 extension had 170 audited theorem constants, P1 had 285, and P2 had 432.
-P3 had 511 audited theorem constants and P4 had 572. P5 has 684, including
-generated auxiliary declarations. All eight new modules passed individual
-kernel replay; results are recorded in `verification/p5.json`.
+P3 had 511 audited theorem constants, P4 had 572, and P5 had 684.
+P6 has 759, including generated auxiliary declarations. All eight new modules
+passed individual kernel replay; results are recorded in `verification/p6.json`.
 All audited dependencies are limited to
 `propext`, `Classical.choice`, and `Quot.sound`. Individual `leanchecker` replays use
 the imported environments; they are not independent kernel implementations or
@@ -492,6 +585,7 @@ fresh replays of all dependencies. Historical milestone records remain in
 [`verification/p0.json`](../verification/p0.json),
 [`verification/p1.json`](../verification/p1.json),
 [`verification/p2.json`](../verification/p2.json),
-[`verification/p3.json`](../verification/p3.json), and
-[`verification/p4.json`](../verification/p4.json); this continuation is recorded in
-[`verification/p5.json`](../verification/p5.json).
+[`verification/p3.json`](../verification/p3.json),
+[`verification/p4.json`](../verification/p4.json), and
+[`verification/p5.json`](../verification/p5.json); this continuation is recorded in
+[`verification/p6.json`](../verification/p6.json).
