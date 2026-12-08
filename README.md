@@ -518,6 +518,17 @@ accepted-spend transfer and the original-game composition remain open. See
 [the P25 scope](lean/README.md#retained-scan-windows-and-public-game-interfaces)
 and [verification record](verification/p25.json).
 
+P26 combines setup and raw-query exceptions for the actual generated
+spending-byte verifier in one unconditional experiment. It constructs a
+genuine retained selector and its accepted-witness curve event, derives the
+concrete erased-history probability event from restored execution, and
+preserves generated keygen and public randomized adversary sampling in the
+reverse comparison. Setup absorption is now an equality of oracle programs,
+valid for stateful handlers. Final event alignment, cached winning
+classification and the complete same-game bound remain open. See
+[the P26 scope](lean/README.md#actual-acceptance-and-generated-game-comparisons)
+and [verification record](verification/p26.json).
+
 ## Upstream gaps and what P0 closes
 
 This comparison is against the pinned commit, not every version of upstream.
