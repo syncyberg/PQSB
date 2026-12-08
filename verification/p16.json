@@ -1,0 +1,720 @@
+{
+  "upstream_repository": "https://github.com/EspressoSystems/PQSB",
+  "upstream_commit": "3580b122962cca4089b92ae11cbd0ab1791682c5",
+  "upstream_source_modified": false,
+  "scope": {
+    "commitments": 113,
+    "schedule": "AllBlCllllf",
+    "joins": "422",
+    "first_gate_limits": [
+      55,
+      56,
+      57,
+      58
+    ],
+    "gate_frames": 8,
+    "signature_checks": 33,
+    "witness_items": 44,
+    "wire_witness_items_including_script": 45
+  },
+  "milestone": "P16 actual prefix and component selection, unique inputs and public fixed-schedule simulation",
+  "date": "2026-12-08",
+  "full_protocol_soundness_proved": false,
+  "toolchain": "Lean 4.36.0; P15 dependency manifests unchanged",
+  "top_theorems": [
+    "PQSBImprove.Security.DeferredPrivateTables.mixed_tables_law",
+    "PQSBImprove.Security.GeneratedPool.generated_pool",
+    "PQSBImprove.Security.ConditionedFlat.canonical_uniform_law",
+    "PQSBImprove.Security.PrivateBlockPrefix.stop_same",
+    "PQSBImprove.Security.PrivateBlockPrefix.stop_resume",
+    "PQSBImprove.Security.CanonicalBoundary.recorded_prefix",
+    "PQSBImprove.Security.AllModeSelector.Run.preimages",
+    "PQSBImprove.Security.CausalUniqueTrace.indexed_completed",
+    "PQSBImprove.Security.AdaptiveCurve.step3",
+    "PQSBImprove.Security.FixedScheduleSimulation.step2",
+    "PQSBImprove.Generator.WitnessAssembly.build_success"
+  ],
+  "proved": {
+    "private_factorization": "The actual lazy simulator is factored through independent alpha (fresh outer), beta (unowned inner), and flat tables. The complete returned value, original raw transcript and cache are preserved even on failed runs. Original client coins remain independent draws in place; internal simulator coin logs are not identified with raw logs.",
+    "generated_pool": "Every actual generated root has60 bytes. Its exact raw query compiles to an outer access. The entire ordered loading return/cache is independent of beta and flat, and alpha replies followed by RIPEMD160 determine the public pool. Actual root and canonical ALL bytes are disjoint by their proved lengths.",
+    "conditioned_flat": "For fixed alpha/beta and a justified fixed pool, all raw accesses compile to the same universal canonical block oracle with outside cells preserved. Original coins/result/cache remain exact and there is at most one canonical block read per raw query. No alternative independence or complete security bound is assumed.",
+    "first_block_prefix": "The earliest raw outer receipt among all nine canonical coordinates has a unique exact same-execution external cut. Raw receipts reconstruct its cache. The stopped computation retains private observations, prefix, cache and pending continuation and is unchanged by replacing that protected flat block. Resumption yields the original full execution, without a good-cache premise.",
+    "physical_inner_selector": "An actual prefix allOutputs receipt makes the selected SINGLE32 bytes visible. No raw Prediction implies final ownership is already visible in the prefix; no raw Collision rules out a second owner for its first reply. The exact beta/owner/flat expression follows from the same factored table execution and completed receipts.",
+    "all_mode_components": "A component equal to a current canonical block yields a literal prediction cycle. The total selector erases that block syntactically; its outside invariance is unconditional. On the same good completed execution, prefix ALL coverage and no raw Prediction/Collision give all component and all256 hash-byte preimage equalities. Unqueried top-level digest values are not declared known.",
+    "unique_inputs": "The executable check is exactly distinct serialized36byte outpoints, equivalent to absence of DuplicateInputs on the same decoded transaction. It removes the fixed selected-index premise from the earliest-prefix accepted trace; admissibility is True. The check is extra transaction-wide validation, not a consequence of local Script acceptance or a full Core validity proof.",
+    "adaptive_curve": "Prefix/outside-selected checkers have the derived actual curve count. The ALL-only Step3 bound retains literal badH and does not sample nonALL values independently. Connecting this abstract selector to the actual complete raw/Script game remains a separate obligation.",
+    "public_signing_rates": "The actual checked source pass yields public lower/upper one-draw success rates, with the upper equal to one fiber factor times the lower. Unnormalized source-output domination uses that lower rate, not an additional squared factor.",
+    "fixed_schedule_simulation": "A public geometric stopping sampler uses only level, fixed nonce schedule and public key. Its Option(nonce,SimTree) retains all11 actual requests and makes zero direct base-hash queries. Literal fixed-order source rounds preserve nonce/payload/full word block and satisfy Step2 with one fiber factor plus the explicit bot-tree/exhaustion branch, without a factor linear in the schedule length. Predictable prequery and exposure composition are not asserted.",
+    "source_serialization_and_witness": "Independent minimal big-endian/sign-prefix DER and compressed-coordinate serialization are proved. Witness assembly follows the pinned source reversed8 groups, sorted3 tags, ordinary signature and final script, with44 stack items/45 wire items, exact positions/selection trace, first-plan cap/count and source short-signature constraints. Native curve operations, RFC6979 and full honest-verifier completeness remain distinct."
+  },
+  "axiom_audit": {
+    "command": "python3 scripts/p0/audit.py selection",
+    "theorem_constants": 4209,
+    "allowed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "new_axioms": false,
+    "sorry": false,
+    "native_decide": false,
+    "kernel_checks_disabled": false
+  },
+  "kernel_replay": [
+    {
+      "module": "PQSBImprove.Generator.SigningCoin",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Generator.SigningCoin"
+      ],
+      "exit_code": 0,
+      "source_sha256": "ffd80caa868977d826c99aeb3a9be95a4aba4a437ca174547aacbad69c6353bc",
+      "output": "",
+      "seconds": 13.477843042
+    },
+    {
+      "module": "PQSBImprove.Generator.SigningGeometric",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Generator.SigningGeometric"
+      ],
+      "exit_code": 0,
+      "source_sha256": "e2743f6a6147b913f5f1c07f75419726501206468c3c65337daa3493f0f0f939",
+      "output": "",
+      "seconds": 13.475957125
+    },
+    {
+      "module": "PQSBImprove.Generator.SigningRate",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Generator.SigningRate"
+      ],
+      "exit_code": 0,
+      "source_sha256": "3871db63266857748566fc661c7d060c894057f0915f8ef318179ec7e5b1993c",
+      "output": "",
+      "seconds": 9.8497735
+    },
+    {
+      "module": "PQSBImprove.Generator.SourceSerialization",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Generator.SourceSerialization"
+      ],
+      "exit_code": 0,
+      "source_sha256": "f4923f08788a2ef633dc084398da0774e77ba86be6bb0d58a891273cc8e70709",
+      "output": ""
+    },
+    {
+      "module": "PQSBImprove.Generator.WitnessAssembly",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Generator.WitnessAssembly"
+      ],
+      "exit_code": 0,
+      "source_sha256": "0d73ac3ea0a8dc0fd55842dc7c62e4ad17a852ce0d61dfe8cf217ad71ca17b4e",
+      "output": "",
+      "seconds": 7.486
+    },
+    {
+      "module": "PQSBImprove.Security.AdaptiveCurve",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.AdaptiveCurve"
+      ],
+      "exit_code": 0,
+      "source_sha256": "9ea64f4828308c324ccad3da0daedc818af10dc98fb1b59f1f058becc0d26155",
+      "output": "",
+      "seconds": 14.737204042
+    },
+    {
+      "module": "PQSBImprove.Security.AdaptivePuzzle",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.AdaptivePuzzle"
+      ],
+      "exit_code": 0,
+      "source_sha256": "30ed7ed3ce404f94f4fe28025e8eb60c995e2c581828be8ceea3478faa545be8",
+      "output": "",
+      "seconds": 14.738347292
+    },
+    {
+      "module": "PQSBImprove.Security.AllModeSelector",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.AllModeSelector"
+      ],
+      "exit_code": 0,
+      "source_sha256": "ff5f12544b6c3ca6fca747f10b4ce57ecde4eaa43153e5c52c4678f6fd28b0bb",
+      "output": ""
+    },
+    {
+      "module": "PQSBImprove.Security.CanonicalBoundary",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.CanonicalBoundary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "0c3967080e161ffb3bcf34c35f8b9f830052368f49b1ace036966996dddd1811",
+      "output": "",
+      "seconds": 7.925
+    },
+    {
+      "module": "PQSBImprove.Security.CausalUniqueTrace",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.CausalUniqueTrace"
+      ],
+      "exit_code": 0,
+      "source_sha256": "9bbe09242b8b23628225781b5ef1c0dbb7d4d1a50183b092ea98599311ccf1e4",
+      "output": "",
+      "seconds": 8.561
+    },
+    {
+      "module": "PQSBImprove.Security.ComponentAvoidance",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.ComponentAvoidance"
+      ],
+      "exit_code": 0,
+      "source_sha256": "e13feb20ca303258e78ac688a4ea5761782ab8234555ac5e1ed25e4dcd5deba4",
+      "output": ""
+    },
+    {
+      "module": "PQSBImprove.Security.ComponentSelector",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.ComponentSelector"
+      ],
+      "exit_code": 0,
+      "source_sha256": "aa018c6b2d796d4d8eec72283733ad306b3ccda4c629d66fb7ae5f08e93189cb",
+      "output": ""
+    },
+    {
+      "module": "PQSBImprove.Security.ConditionedFlat",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.ConditionedFlat"
+      ],
+      "exit_code": 0,
+      "source_sha256": "e02201d94dcfd94a46d1e96dd520aabcd34bfb9614ba550c7fb0739c0f551cc1",
+      "output": ""
+    },
+    {
+      "module": "PQSBImprove.Security.DeferredPrivateTables",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.DeferredPrivateTables"
+      ],
+      "exit_code": 0,
+      "source_sha256": "71404833852a66254da6ca0c96cf53d9b5e99a4b2bfd3a2ed930bb5453317e0e",
+      "output": ""
+    },
+    {
+      "module": "PQSBImprove.Security.EarlyInnerOwners",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.EarlyInnerOwners"
+      ],
+      "exit_code": 0,
+      "source_sha256": "62588b0d3c707de1f40baf7505c0f90b49f238fca7606c0f222e4af730a6249b",
+      "output": ""
+    },
+    {
+      "module": "PQSBImprove.Security.ExternalPrefix",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.ExternalPrefix"
+      ],
+      "exit_code": 0,
+      "source_sha256": "736d086e63a977ca5d5b656a8705917c732d2f8e685931264c736c711c5d67ac",
+      "output": ""
+    },
+    {
+      "module": "PQSBImprove.Security.FiberRate",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.FiberRate"
+      ],
+      "exit_code": 0,
+      "source_sha256": "e14f5647807cad12478544827e22aa9091c159141043fc774ca665e2241b7c7f",
+      "output": "",
+      "seconds": 9.854048208
+    },
+    {
+      "module": "PQSBImprove.Security.FirstCanonicalBlock",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.FirstCanonicalBlock"
+      ],
+      "exit_code": 0,
+      "source_sha256": "eeee2e53bd90ec438424a06610e5ecb3385f5bd2e629b25e7903f6ced6d39b1a",
+      "output": ""
+    },
+    {
+      "module": "PQSBImprove.Security.FixedScheduleSimulation",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.FixedScheduleSimulation"
+      ],
+      "exit_code": 0,
+      "source_sha256": "99f72b256b9da1d76d4f6625209d0637551f4d4cd5896a9bcc30038788424760",
+      "output": "",
+      "seconds": 9.98
+    },
+    {
+      "module": "PQSBImprove.Security.GeneratedPool",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.GeneratedPool"
+      ],
+      "exit_code": 0,
+      "source_sha256": "17a6e9667ee57e0864c6436a0ed93d3040167bdd7c56f4650ca31f40ccb97bc1",
+      "output": "",
+      "seconds": 7.44
+    },
+    {
+      "module": "PQSBImprove.Security.GeometricRequests",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.GeometricRequests"
+      ],
+      "exit_code": 0,
+      "source_sha256": "c595020e692c62c80c00ccbb2f8c97788ce030b7909a4a8ed604d90303e4d967",
+      "output": "",
+      "seconds": 9.983
+    },
+    {
+      "module": "PQSBImprove.Security.GeometricSchedule",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.GeometricSchedule"
+      ],
+      "exit_code": 0,
+      "source_sha256": "a3e8d2323820b882b3f7ce6c62d2313ebf6a8865136f94d0312530fab6f1c9e3",
+      "output": "",
+      "seconds": 13.492849290999999
+    },
+    {
+      "module": "PQSBImprove.Security.InnerSelector",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.InnerSelector"
+      ],
+      "exit_code": 0,
+      "source_sha256": "640b93997f42e38cda12ca810ca994542978771844b26c811eebb83fde5ca68b",
+      "output": ""
+    },
+    {
+      "module": "PQSBImprove.Security.PrefixCache",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.PrefixCache"
+      ],
+      "exit_code": 0,
+      "source_sha256": "785234b7a165c85ab0a55bdde755adbe305817c7baaae3f1bb1daba065da9bdc",
+      "output": ""
+    },
+    {
+      "module": "PQSBImprove.Security.PrefixPuzzle",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.PrefixPuzzle"
+      ],
+      "exit_code": 0,
+      "source_sha256": "d197db8c0334f6f2027e2be861c24a934c233cd7248e47c858a1599e4d511256",
+      "output": "",
+      "seconds": 14.742982249999999
+    },
+    {
+      "module": "PQSBImprove.Security.PrivateBlockPrefix",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.PrivateBlockPrefix"
+      ],
+      "exit_code": 0,
+      "source_sha256": "c20f08602a314471a480d48c7542c95bd7f12660156863243793d5292d7c59c5",
+      "output": ""
+    },
+    {
+      "module": "PQSBImprove.Security.SourceRate",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.SourceRate"
+      ],
+      "exit_code": 0,
+      "source_sha256": "ffcb2d6eff91c5162b690a69aab4d194038360a2b5cd32b9fd7c64a5809814e5",
+      "output": "",
+      "seconds": 7.927316542
+    },
+    {
+      "module": "PQSBImprove.Transaction.UniqueInputs",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Transaction.UniqueInputs"
+      ],
+      "exit_code": 0,
+      "source_sha256": "3f064719b59292763a41d4f4cfdcce4222a16767cddd1519d6066d3280e7a2a0",
+      "output": "",
+      "seconds": 7.616
+    }
+  ],
+  "kernel_replay_limit": "Twenty-eight new modules individually replayed against imported environments; import-only aggregate root built and full imported project namespace audited. Historical namespace-batch checker limitation remains as recorded in P7. No bypass.",
+  "validation": {
+    "build": {
+      "command": "lake build +PQSBImprove",
+      "exit_code": 0,
+      "jobs": 7204
+    },
+    "proof_token_scan": "All28 new modules contain no sorry, new axiom, native_decide or kernel/trust override.",
+    "prior_sources": "Every P15 proof and validation source hash unchanged except import-only aggregate root; dependency manifests unchanged.",
+    "independent_review": "All28 new modules received independent read-only reviews, covering actual physical inner-owner formulas, first-block cuts and stopped-prefix laws, generated-pool locality, all-mode selectors, same-decoded-transaction uniqueness, curve Step3, public fixed-order signing Step2 and pinned-source serialization/witness assembly.",
+    "public_tree": {
+      "tracked_files": 265,
+      "submodules": [
+        {
+          "path": "upstream/PQSB",
+          "commit": "3580b122962cca4089b92ae11cbd0ab1791682c5"
+        }
+      ],
+      "text_documents_checked": 2,
+      "issues": []
+    },
+    "public_tree_method": "Exact proposed publication files staged in an isolated temporary index; the unchanged upstream check runs with its own index."
+  },
+  "remaining_obligations": [
+    "Compose actual generated setup, earliest stopped prefix and outside alternative words with the adaptive counting/disclosure event in one shared-raw-SHA experiment; all-mode preimage equality alone is not the complete accepted-spend probability theorem.",
+    "Compile the literal base-forgery reductions to the original uniform full-byte SHA/RIPEMD game with shared raw/double-hash queries and actual query budgets. The full base oracle cannot be treated as independent after alpha/beta conditioning.",
+    "Integrate actual adaptive prequeries and residual rejected-cell exposure with the public fixed-schedule signer and its exhaustion branch; retain setup/retry accounting.",
+    "Native Core/Python/hashlib/optimized-curve and compiler/extraction correspondence, ordinary RFC6979, full honest-signing verification, RNG/setup/retry behavior and independent hash design-spec interpretation.",
+    "Finite semantic simulator efficiency is unproved. Concrete SHA is not proved a random oracle. Ledger authenticity, uniqueness, unspentness and remaining full transaction/block validity remain external; explicit distinct-input checking does not prove those properties.",
+    "Quantum-query security, unbounded retry claims and additional layouts remain separate."
+  ],
+  "proof_sources_sha256": {
+    "lean/PQSBImprove.lean": "3802f6214a0bfba61207a4de7a9f5bdbbc881771735ea807dd191e1278e9cc9b",
+    "lean/PQSBImprove/Bytecode.lean": "04bbdfe54b50ae837d2caf52d7ea500ba59c304977875b39f3f52e3599cc248a",
+    "lean/PQSBImprove/BytecodeSoundness.lean": "d6b0af3b1b30a0d7554f08a413d70f300a9fe8db39428e4dcaf838e3563553c9",
+    "lean/PQSBImprove/CommitmentLoading.lean": "cd8de12850fdee094e09185c5b06a65f269f5864ef7f63e077718fb37da020af",
+    "lean/PQSBImprove/Curve/Cardinality.lean": "2898474700cf81d8dccc716a8300406c072b3188bc6a83d2ad441422c391633e",
+    "lean/PQSBImprove/Curve/Counting.lean": "e0c4c9f688e23bbc36b5001f1ca44ff6a6951b34f143b4fe529eab747601041f",
+    "lean/PQSBImprove/Curve/Decode.lean": "0ea80d0f8d8ec8448bb825899102f537b8b0655fd42086d6313cca232876cca0",
+    "lean/PQSBImprove/Curve/DecodeProofs.lean": "ed23403a65ba0a02bcca5e8387dce6e0c126abd3bd6ec4a11d2ab7bc07c51ab2",
+    "lean/PQSBImprove/Curve/DigestSampling.lean": "dac34bd2a0effa5b0ba333668332b4d307881f5c282cbd386777ee714c6515c3",
+    "lean/PQSBImprove/Curve/DisclosureBounds.lean": "680103911bf086fadc6685885b6cedec28b6fad7d279602ff83928cd66cb52b3",
+    "lean/PQSBImprove/Curve/Fibers.lean": "3c646f12fb3d85222e287555f1b5141b703b9063e1fac2d0638106ccaae860ae",
+    "lean/PQSBImprove/Curve/Field.lean": "ba355cf31f0d031f41fad4aa17044d0cef9d5c686be960ce778b575867c08bb6",
+    "lean/PQSBImprove/Curve/GeneratorOrder.lean": "5e7869529dc93ea82d7ff3a6d5f8e2987fc3feb21b0435befebf6125dec28db8",
+    "lean/PQSBImprove/Curve/Point.lean": "f6c07049d1c137777788204d5f88229dad62b8e49ff4f891a4fb1076a7d27539",
+    "lean/PQSBImprove/Curve/Soundness.lean": "fd38f1c2aa90815e075ef8d5e7da64edd8811d797fc80330c6f0fd10e07a7c80",
+    "lean/PQSBImprove/Curve/WordCounting.lean": "3732f4e0f5c76d819fdad977a97a575165d8adb5426a36a5fc5bb442a77da28d",
+    "lean/PQSBImprove/ECDSA/Primality.lean": "5f9b2c070efac4b0bbeaae9acff4dcd51ce7f6284bcf945b5990da96bc094314",
+    "lean/PQSBImprove/ECDSA/Scalars.lean": "01b4227baabe5140e42cb4458e81ffd9cfbb3e8af565ed196ba8c5d612962510",
+    "lean/PQSBImprove/ECDSA/TransactionVerifier.lean": "0829d04348600e44a1f837c6d7b92821043d739c7ff1689f24ef759ef2e4547d",
+    "lean/PQSBImprove/ECDSA/Verify.lean": "fae150c04c1b016558ddda66a95fbb4743df596553eac6e838f9c7a4c435c535",
+    "lean/PQSBImprove/Encoding/BigEndian.lean": "8b198cb6a20febcba33c75825fe1497b97aa5b015021aa7610b5b21199bdaf02",
+    "lean/PQSBImprove/Encoding/DER.lean": "b148ac404a0b6e8217a7c94f97424620bb606f35e16950994c85ffd7aeb787d7",
+    "lean/PQSBImprove/Encoding/ParsedCrypto.lean": "9143c2d17e240d7437a76cb20687440b0d518a8151ff8a2a6629b2706075cd43",
+    "lean/PQSBImprove/Encoding/PublicKey.lean": "720e865eb9fb9595d107338f4abda3c76072dc156092b39de238e614258c8298",
+    "lean/PQSBImprove/Generator/ArrangementCertificate.lean": "fb45bba1eb64a9b61032f575a7fd988335af459b63c60c6656154812415de8b3",
+    "lean/PQSBImprove/Generator/ArrangementExact.lean": "5ab457e664927833c75b23bed96c94aa5ca21d89747f86dd207271cd5a92224d",
+    "lean/PQSBImprove/Generator/ArrangementSearch.lean": "471d331e3cfc54f9a0c81008e513bd28fce67e6106a30700ab9dfa718e0653fc",
+    "lean/PQSBImprove/Generator/IncrementalSigningHash.lean": "3402ff73c6748e0820d9f96411987eaf3b277bafbe5771f16a1afc009e988615",
+    "lean/PQSBImprove/Generator/KeyMaterial.lean": "80bf47ba07289150b1ed948cc01f75d0025ad00df2eab3bf871721b6c471e92c",
+    "lean/PQSBImprove/Generator/MutableNonceSearch.lean": "c55eb88d531b0c7878c620a6b82a806bfb7a96439916de0c1244ecbe8cacef6f",
+    "lean/PQSBImprove/Generator/NearKeys.lean": "2b073fd3be633dfa573b16699ab88eddcde704342bed4ab0ea3f20d121408fba",
+    "lean/PQSBImprove/Generator/NonceSearch.lean": "4bc55fc67b3f3f17f40ad0981968f3db627384f8e8d75773e6adb3d07ea319f4",
+    "lean/PQSBImprove/Generator/ReferenceKeys.lean": "7c7078bfaa21e439639320048cdfef3c61f3ddf39dfba4fad15e317679275ccb",
+    "lean/PQSBImprove/Generator/Refinement.lean": "a6f40b44739f16affd5c2d6c74793839d0c5e4da737fc1995e2d19d42a2da2e5",
+    "lean/PQSBImprove/Generator/SigningCoin.lean": "ffd80caa868977d826c99aeb3a9be95a4aba4a437ca174547aacbad69c6353bc",
+    "lean/PQSBImprove/Generator/SigningFibers.lean": "c586515af13cc7b2f6693e4b9a2abde1da4b984b68fac3d79bc0e594be8827d1",
+    "lean/PQSBImprove/Generator/SigningFirstSuccess.lean": "04b8ad9be80109dde4435859b86225ef433c526d1fd5e49b7cfc475f2703802a",
+    "lean/PQSBImprove/Generator/SigningGeometric.lean": "e2743f6a6147b913f5f1c07f75419726501206468c3c65337daa3493f0f0f939",
+    "lean/PQSBImprove/Generator/SigningInhabited.lean": "86cfb5a33747ff78c9296a7b1c87d209371715efefa32334ab95b8858a1fdf1b",
+    "lean/PQSBImprove/Generator/SigningRate.lean": "3871db63266857748566fc661c7d060c894057f0915f8ef318179ec7e5b1993c",
+    "lean/PQSBImprove/Generator/SigningSearch.lean": "2984250f477609a5de18bcc7cd8544d43e34dfd42be8006174c45a6fe4c5661f",
+    "lean/PQSBImprove/Generator/SigningSimulation.lean": "6774debd2de7bc089cae9041ff0955509f00c14052a01e7911ec06a5f078b361",
+    "lean/PQSBImprove/Generator/SigningSupport.lean": "f7e48d9e61a3998af20899662baaab69a5f4e97134fc1092b715a79a3c1af17a",
+    "lean/PQSBImprove/Generator/SigningWordFibers.lean": "9b3922969ae82cc0559e14ff6b9deebae1b4970a84a4877f33707ac8b37814b6",
+    "lean/PQSBImprove/Generator/Source.lean": "a56256fae70816d850414d907e82b6feaa2d8990fc20a05528ee0f26a9f5c920",
+    "lean/PQSBImprove/Generator/SourceItems.lean": "655dec8007d03859e74c89dfab212eeb0e7d8cce2ec9d3d13b4badc6625112b9",
+    "lean/PQSBImprove/Generator/SourceMatches.lean": "73a9a986c075cb766cda062664c9d7e67092ec34e9fe4c30670fa60cc878df5c",
+    "lean/PQSBImprove/Generator/SourceSerialization.lean": "f4923f08788a2ef633dc084398da0774e77ba86be6bb0d58a891273cc8e70709",
+    "lean/PQSBImprove/Generator/TagPlanning.lean": "ba326d5f773b35794018490536989397dc9403b762454bfc243338b8ad63fde0",
+    "lean/PQSBImprove/Generator/TagPlanningCompleteness.lean": "dd322e707669eca5bbe23ac70df420fd5da9daf7e023b483dd036a882c077da8",
+    "lean/PQSBImprove/Generator/TransactionSearch.lean": "7ac9e91cafa6fac20c6760acd1a767a7954a4e9e3b427d2518d2887e85db84a0",
+    "lean/PQSBImprove/Generator/UniqueSigning.lean": "e0e463a78b0141a9185769196f6b9d46cd7e5876e5caf22863611ca83f068d7b",
+    "lean/PQSBImprove/Generator/WitnessAssembly.lean": "0d73ac3ea0a8dc0fd55842dc7c62e4ad17a852ce0d61dfe8cf217ad71ca17b4e",
+    "lean/PQSBImprove/Hash/Algorithms.lean": "c347649ed31f19d04d83ed6289e42ea175191f08cf5e5cca8a3bc2a4177a41b3",
+    "lean/PQSBImprove/Hash/Common.lean": "5e60d540774c59eb77aef0da50e30b72bcc9ed16f12398752d13a095576e88a8",
+    "lean/PQSBImprove/Hash/RIPEMD160.lean": "2cb15ab9d708bd931fcc3181b50b4553fd6c6f4af9fc6a8966f4de68cdc5a65f",
+    "lean/PQSBImprove/Hash/SHA256.lean": "d153c6b8f9060d4c1e09229b83482a4c8582b42bfd07e94d8150eb1c3edd523c",
+    "lean/PQSBImprove/Hash/StreamingSHA256.lean": "4cd4a2108bf7ef5b750ba7e92dc25c25d1d3cd95b8875892a4b8e1214de07b60",
+    "lean/PQSBImprove/Hash/TransactionDomains.lean": "e5dbb8f4f8052b0b161aa3c8d83d4cfef025dfd09dad0314cbea2e95fa6d384b",
+    "lean/PQSBImprove/PrefixCertificate.lean": "fdeeca4b3a1f76230ade23306788909c676c8dfc6daaa43a778692ee5bc1172d",
+    "lean/PQSBImprove/ScriptNum.lean": "cde68c5e73f95e9af286df5834a3bc83da604c3b16ac6ef9e6bbbb0d99a7c3ba",
+    "lean/PQSBImprove/Security/AdaptiveBlocks.lean": "03ef9cc22a3dc841e4c759ebca2d96196acee006d0e2fad007af5272b99a029c",
+    "lean/PQSBImprove/Security/AdaptiveCurve.lean": "9ea64f4828308c324ccad3da0daedc818af10dc98fb1b59f1f058becc0d26155",
+    "lean/PQSBImprove/Security/AdaptivePuzzle.lean": "30ed7ed3ce404f94f4fe28025e8eb60c995e2c581828be8ceea3478faa545be8",
+    "lean/PQSBImprove/Security/AdaptiveResidual.lean": "c65caabd1b7870c2aba109db99e3c30398dfc259ba160d8a1c71da03f008b190",
+    "lean/PQSBImprove/Security/AllModeSelector.lean": "ff5f12544b6c3ca6fca747f10b4ce57ecde4eaa43153e5c52c4678f6fd28b0bb",
+    "lean/PQSBImprove/Security/BlockSimulation.lean": "bc5b5aa153f9c101506f12048190e426acaa1142c954945acaca8ca9aa7b382b",
+    "lean/PQSBImprove/Security/ByteChainSecurity.lean": "c8294be7d87b826e1d58976af873d23969376e99a7a8e40a73ab0810c7a36279",
+    "lean/PQSBImprove/Security/ByteDoubleHash.lean": "6daf83e806a6b50c7baf77874639b5c56a2fea64b24b39f45334342da2f36c81",
+    "lean/PQSBImprove/Security/ByteOracleDomains.lean": "98fef10c510edb09b57b0042799a7b6e88c9c1ead6707d29cfbb4be627331ddf",
+    "lean/PQSBImprove/Security/CandidateCompletion.lean": "2bb9f8cc48236f084e19b271628d80125d5cb4a27b4c88f84b0c31894048092c",
+    "lean/PQSBImprove/Security/CanonicalBlocks.lean": "1a3237611c24a67ca676ae9d87d804d63c041d3884903823ec9f2031c8be18a8",
+    "lean/PQSBImprove/Security/CanonicalBoundary.lean": "0c3967080e161ffb3bcf34c35f8b9f830052368f49b1ace036966996dddd1811",
+    "lean/PQSBImprove/Security/CanonicalHit.lean": "8443146632000db3a8df7e1eb3c9b4e9d74e2755ec6cac9901107a99dc3bdfd6",
+    "lean/PQSBImprove/Security/CausalAliases.lean": "0126188eea9d89a80a0555e91665e8b52e784ce8d712d0c73543afd862879251",
+    "lean/PQSBImprove/Security/CausalBadBound.lean": "dd8ae8c48194a4cc798b9a7d23797f2524e95f061c92a7ad9370f074ce8a8d3d",
+    "lean/PQSBImprove/Security/CausalByteHistory.lean": "c2e8bd01b1210db8e42eaf8a68d11bcd6b9dcd0a1b26d3a9a6e945e7dd784535",
+    "lean/PQSBImprove/Security/CausalCanonical.lean": "076e4e55d9895c60fbdfdd56f3066f55079a9ab7293e800b3dfd234e45e3bf22",
+    "lean/PQSBImprove/Security/CausalTrace.lean": "57e906e418eaac5fd8fd59a1163e8d41fc792b70116349a4b576aac55018fbdf",
+    "lean/PQSBImprove/Security/CausalUniqueTrace.lean": "9bbe09242b8b23628225781b5ef1c0dbb7d4d1a50183b092ea98599311ccf1e4",
+    "lean/PQSBImprove/Security/ChallengeExtension.lean": "8523e408a865c2a2d34f3d9c546a2dca5a6c5f4b22c93560fcaf9b19220da218",
+    "lean/PQSBImprove/Security/ComponentAvoidance.lean": "e13feb20ca303258e78ac688a4ea5761782ab8234555ac5e1ed25e4dcd5deba4",
+    "lean/PQSBImprove/Security/ComponentCompletion.lean": "6970962547f16be2c7132022db059062c6230e117f80e652c57ebdbd2c241dd6",
+    "lean/PQSBImprove/Security/ComponentExposure.lean": "0f8234414c469d36afb33087d8a28bb0ea4bcd9cb08343641b3be215b6e0be52",
+    "lean/PQSBImprove/Security/ComponentProbability.lean": "e3fb3d1455b19e314bcdf18529f8cf47e8fc5e4e9381b081aabd55c548ffb908",
+    "lean/PQSBImprove/Security/ComponentSelector.lean": "aa018c6b2d796d4d8eec72283733ad306b3ccda4c629d66fb7ae5f08e93189cb",
+    "lean/PQSBImprove/Security/ConcreteSimulation.lean": "451426398f857a139bc172d9a9800c7842cbe39de9848bb3b013ca1c873d4070",
+    "lean/PQSBImprove/Security/ConditionedFlat.lean": "e02201d94dcfd94a46d1e96dd520aabcd34bfb9614ba550c7fb0739c0f551cc1",
+    "lean/PQSBImprove/Security/ConstructionRequests.lean": "f991715d0353a4fd19cfafb613a7f4e0049dd153c5c32e4cb333975f882c344d",
+    "lean/PQSBImprove/Security/CurveForgerBound.lean": "a65bc7583b8383f66c57766aa6b018453664729f82d8ba81fb7e0c99fe23fe2c",
+    "lean/PQSBImprove/Security/CurvePuzzle.lean": "37c4a5482e557087646f0a22a5a09108a7f2792a233d8a39f96d1f8f4044106e",
+    "lean/PQSBImprove/Security/DeferredPrivateTables.lean": "71404833852a66254da6ca0c96cf53d9b5e99a4b2bfd3a2ed930bb5453317e0e",
+    "lean/PQSBImprove/Security/DependentMix.lean": "f7036f825a0abda82fb2c1566f35812b93a34647056b86206d9d70e0fb3b5b00",
+    "lean/PQSBImprove/Security/DerivableIndices.lean": "05b51f13a05be3ea61b9404bf47a6839ef21b41580711396efffc82cf0431a4f",
+    "lean/PQSBImprove/Security/DeterministicSchedule.lean": "8c2e80d874025c6737b3040ac3809bd7c91952b549af3ad3b63389a3fc492b08",
+    "lean/PQSBImprove/Security/DisclosedFibers.lean": "4b9df5a80fd9756f0dc034f1900a9c4353e96c096ec317382c20e0d67c8d0f66",
+    "lean/PQSBImprove/Security/DoubleHashCandidates.lean": "6a1466c87ef83444dd37fd853040fd52cfbfcc3a03b37a6f6a7a8ce3e433de97",
+    "lean/PQSBImprove/Security/EarlyInnerOwners.lean": "62588b0d3c707de1f40baf7505c0f90b49f238fca7606c0f222e4af730a6249b",
+    "lean/PQSBImprove/Security/ExternalPrefix.lean": "736d086e63a977ca5d5b656a8705917c732d2f8e685931264c736c711c5d67ac",
+    "lean/PQSBImprove/Security/FiberRate.lean": "e14f5647807cad12478544827e22aa9091c159141043fc774ca665e2241b7c7f",
+    "lean/PQSBImprove/Security/FiberSimulation.lean": "c7b58ea51e7c2ac18265184067b4f6e0348031aa603636d3a02725e8a3a42d29",
+    "lean/PQSBImprove/Security/FirstCanonicalBlock.lean": "eeee2e53bd90ec438424a06610e5ecb3385f5bd2e629b25e7903f6ced6d39b1a",
+    "lean/PQSBImprove/Security/FirstSuccess.lean": "d0e6b03ea12cfdbb195c9b750a001d14a4af84632ea0a957b9784199450da8f7",
+    "lean/PQSBImprove/Security/FirstSuccessResidual.lean": "955258073e259a21d1a0bb36131f88bb1f3d0faf67cfb37194f26ea99b63510b",
+    "lean/PQSBImprove/Security/FixedQueries.lean": "0830fd18d78854f0f24a43b527ddeb5c4251abb9172c69be5d5957aeec99770d",
+    "lean/PQSBImprove/Security/FixedScheduleSimulation.lean": "99f72b256b9da1d76d4f6625209d0637551f4d4cd5896a9bcc30038788424760",
+    "lean/PQSBImprove/Security/FlatAgreement.lean": "e710e5af1752670ebe6aa2516c4af43cea5baf3e90fade55fe3812b27a7c629b",
+    "lean/PQSBImprove/Security/FlatQueryLog.lean": "44bb914b42b37a687313d71fd67d4465ab0493f9e7988165796a3255392654ad",
+    "lean/PQSBImprove/Security/GeneralPayload.lean": "ad794a6008d9e4130b5661cfdf92654bc70ac4193214dbffefbd0c4841d23e1e",
+    "lean/PQSBImprove/Security/GeneratedChain.lean": "4855be71512c2a7dbd5a8a8b4692a2c7fcc8a0715e702a14b67f9128dc3ae244",
+    "lean/PQSBImprove/Security/GeneratedPool.lean": "17a6e9667ee57e0864c6436a0ed93d3040167bdd7c56f4650ca31f40ccb97bc1",
+    "lean/PQSBImprove/Security/GeometricRequests.lean": "c595020e692c62c80c00ccbb2f8c97788ce030b7909a4a8ed604d90303e4d967",
+    "lean/PQSBImprove/Security/GeometricSchedule.lean": "a3e8d2323820b882b3f7ce6c62d2313ebf6a8865136f94d0312530fab6f1c9e3",
+    "lean/PQSBImprove/Security/GuardedSetup.lean": "8610b82d68510a20d9fe2b43fc681eb22422cbfc9a30e12ac98e918787463993",
+    "lean/PQSBImprove/Security/GuardedSigning.lean": "1e16e863d4d689c533102a3edde35e90d4d719ee55e3bd5225d39171877cfd18",
+    "lean/PQSBImprove/Security/HashChain.lean": "bf55f456b687248d08b03b544b9374f915108db2f59bdcb78d0c87d81798b13d",
+    "lean/PQSBImprove/Security/HeterogeneousBounds.lean": "ea07df72552ac0bb2e34489ed3d64bded20e7e91dedd63ad08ca61c638ccd73c",
+    "lean/PQSBImprove/Security/HeterogeneousConditioning.lean": "f7782a6346acdcf5a81f3749e3d31db21c2a7b461406cbab9f156b0d8fd9e4ca",
+    "lean/PQSBImprove/Security/HeterogeneousConstruction.lean": "dfd83b0573278eeaf50deed089ee66dbf2c971fc9d7916d56765cb1e1cb2ffa4",
+    "lean/PQSBImprove/Security/HeterogeneousForgery.lean": "57a15eae587a5b41950074e348af16bf6e140a707e9c87ef54f8f22919eced9f",
+    "lean/PQSBImprove/Security/HeterogeneousLink.lean": "a2b204083dfa8b0b43bb181a7bf1962a85efe55f4f52dc7f0d80c2397a5c1eb9",
+    "lean/PQSBImprove/Security/HeterogeneousPreimage.lean": "f76f3276b60cf876ee1e312d6416160f26bf8adf0ee9b2b52fbf00bca5ff6acb",
+    "lean/PQSBImprove/Security/HeterogeneousSecurity.lean": "3ba43bc579720740800fbe131de1e0028aa3729f2f9c16357a9f304b40e9f3c0",
+    "lean/PQSBImprove/Security/InnerDigestRouting.lean": "1dcf22b7a9927006e258e9b2cca3d457d7d03d710cf9d6b5d0ecf44d46d65a18",
+    "lean/PQSBImprove/Security/InnerSelector.lean": "640b93997f42e38cda12ca810ca994542978771844b26c811eebb83fde5ca68b",
+    "lean/PQSBImprove/Security/IteratedHash.lean": "187ae864009a531f45c50590d39bfaba0f4c926658d3ee2a8428e973e8cdbd38",
+    "lean/PQSBImprove/Security/KeySampling.lean": "150f1680c2f6b1998f57e2794a66f1f4856963f8cc1a59d0d8f9023cdaf3217c",
+    "lean/PQSBImprove/Security/LazyDoubleHash.lean": "11388cb53f511dec24053f62348df943930b2855a7a40f540abba3467c994973",
+    "lean/PQSBImprove/Security/LazyDoubleHashBounds.lean": "35899dbebaa6a5bcd2a5ff9c9f80d436b30cf4388863135e2034ded635c71d69",
+    "lean/PQSBImprove/Security/LazyDoubleHashFlat.lean": "d6b893913c9eba4042941d8225965d6dba1fce56f6f3c84359fac14b54bb16cd",
+    "lean/PQSBImprove/Security/MaskedResidual.lean": "26b80a1d4568de2791a9717d60dd8a290e5d60327276e01e83fe3797743eefa6",
+    "lean/PQSBImprove/Security/ObservedCanonical.lean": "91ae13295c3112e717d8ceb4b6145f89418a50084fcca9e6124682ebe0bbc589",
+    "lean/PQSBImprove/Security/ObservedCompletion.lean": "5fc4e84b4eaebd8b6c0f06de70d8e2fe98eeb7e413ad7aaf85034ccd47cdff55",
+    "lean/PQSBImprove/Security/ObservedQueries.lean": "f3f71dbe04c80c67e6e4ab7131c5a406d1a5c2a4ba7740d0d6022c975711be59",
+    "lean/PQSBImprove/Security/OracleDomains.lean": "9a1fd8f989caee975745b6354948f66de7e0dbf00d0d7b5dca3eb978828f085f",
+    "lean/PQSBImprove/Security/OrderedTable.lean": "881224f25b23d668daf63f9ae3ca58e33240e62f5156ed629492a19d25c88dd7",
+    "lean/PQSBImprove/Security/OwnerChronology.lean": "fe4d88490f4e94a19b407e25babb9ae49b44cce14425c1c011d7b693199cd5c9",
+    "lean/PQSBImprove/Security/PastInputPrediction.lean": "521d3d3e9794a55cd4c933db4bd00ef5862f101c7c9e60d56663d69d858b5fc3",
+    "lean/PQSBImprove/Security/Payload.lean": "0a25e25a981675c37deee073ad4e91318ae7d3c330c49aac7b0fb7e36811c8c4",
+    "lean/PQSBImprove/Security/PrefixCache.lean": "785234b7a165c85ab0a55bdde755adbe305817c7baaae3f1bb1daba065da9bdc",
+    "lean/PQSBImprove/Security/PrefixPuzzle.lean": "d197db8c0334f6f2027e2be861c24a934c233cd7248e47c858a1599e4d511256",
+    "lean/PQSBImprove/Security/PrivateBlockPrefix.lean": "c20f08602a314471a480d48c7542c95bd7f12660156863243793d5292d7c59c5",
+    "lean/PQSBImprove/Security/PrivateQueryBound.lean": "e92a3ef510de25ef19f21bab9d217e7c8d7c7ee362e066dc3745e517a487161b",
+    "lean/PQSBImprove/Security/RawCollisionBound.lean": "c90463b8b74413966dae27af8fc23e353191ada879fdbf0dea8367cd4d1e18bf",
+    "lean/PQSBImprove/Security/RejectedQueries.lean": "e484ef26c63b0be4d4bd6f8d6934883efb598e66a2c8bc17d9583a98dde6cab3",
+    "lean/PQSBImprove/Security/RejectedSampling.lean": "074ecec8c71bdaca5dec257a98b2d6d3d8c15ce8e7d73397e278955925ca6fb2",
+    "lean/PQSBImprove/Security/Release.lean": "d3e77696834b0fdc9a83e15823f57d06025f4a7301b011141da602dde7681f0c",
+    "lean/PQSBImprove/Security/ScheduleContinuation.lean": "ee88e47f346d4ca3e59f6729ef554e91edd368cbcc32306ea3efc68d995d8481",
+    "lean/PQSBImprove/Security/SelfEmbedding.lean": "1d94842627eb5ae25b3c505cf05639741627b8edcd85aae956b22e9aac68e9f8",
+    "lean/PQSBImprove/Security/SourceRate.lean": "ffcb2d6eff91c5162b690a69aab4d194038360a2b5cd32b9fd7c64a5809814e5",
+    "lean/PQSBImprove/Security/SourceSimulation.lean": "8e14bcb6c03536841c6597d6cd34954fecc3b7522e3d3110a77bd046fc160502",
+    "lean/PQSBImprove/Security/TransactionBlocks.lean": "cfa02ee9326807712d96f62e4388902f6269c00722e6c1ac367d5775f6c87c59",
+    "lean/PQSBImprove/Security/TypedHashChain.lean": "868bf5dea378f630df7e6266fbfb56011c0b8be1a2b5d26fd952f47d97294deb",
+    "lean/PQSBImprove/Security/TypedOracleProgram.lean": "0dddef99af7cced3c1ae3307dd66a4e399d76d0fb336334a06b7f667e727c7fa",
+    "lean/PQSBImprove/Security/WitnessLocality.lean": "8d8910d017c0fce773d5702ac9a0291a01397f3992eab67d7d855788e92d9b6d",
+    "lean/PQSBImprove/Segwit/ArrangementBridge.lean": "a5c34119fe5802ba77f9d30a9123ce7d69d35afbc7a043e27785ce80af61c332",
+    "lean/PQSBImprove/Segwit/Binding.lean": "e30951716b7ab1ed3d2af99b1871dba9f795c179944fe0d984e06fc9bf91426a",
+    "lean/PQSBImprove/Segwit/Construction.lean": "1eeb5fe0aa58a6061a9c2059911e6b8ba40d77717d900076efa3148480b046cb",
+    "lean/PQSBImprove/Segwit/CountingBridge.lean": "51b7c108076a2979d0d5f032861d24d184e1fa3c9013ff1bf82113bdd6fae218",
+    "lean/PQSBImprove/Segwit/CurveSoundness.lean": "bf0ed099f2ff691f03a2bca20fd343a152757a1746cad843ef91ece25bdf9376",
+    "lean/PQSBImprove/Segwit/Disclosure.lean": "815b07aeff0186e63315a484f21fe89388cb895b00d808e4e4549e02de29e13b",
+    "lean/PQSBImprove/Segwit/ECDSASoundness.lean": "fa116bf2a5b7427417774019c1fa0663dbc6e6dc0dae76de5862b7fecb2a8dbe",
+    "lean/PQSBImprove/Segwit/Encoding.lean": "0365384477e55289ac6ea1a665f278e968989705fc4c46c4706a471acf062ca9",
+    "lean/PQSBImprove/Segwit/Gates.lean": "fbcf52590370fd5ec2398cedcd893c37c8f5c6d1aafeb9b2e0a09a9cd4bfd03f",
+    "lean/PQSBImprove/Segwit/Interpreter.lean": "e3e3f53cc69d54a7a1fdc569967a63f7e7f4ae01d12977b8839d39da6667ebb3",
+    "lean/PQSBImprove/Segwit/Knowledge.lean": "0e1a9336a123a6fa10376a6447073791d7c8b5ac402d99af1197637cf47b3a03",
+    "lean/PQSBImprove/Segwit/OpeningProvenance.lean": "b70c34d046a46093bb653a9cd8e6f9272adf6973196da13b6f3a0fda3c823450",
+    "lean/PQSBImprove/Segwit/ParsedSoundness.lean": "1ad6f4eb7d188ac5618d47dca445d8d106a9df380359807b2652523ba35f358e",
+    "lean/PQSBImprove/Segwit/Resources.lean": "43bddd9ab76f84656b9482bcbddbb966c2818cce3a6388d3fd7a87cb3485f497",
+    "lean/PQSBImprove/Segwit/Soundness.lean": "f0b59c77545fbe4808f658c51e53d724cc9304f6a11ebcb42f445ef5690e74be",
+    "lean/PQSBImprove/Segwit/SpendTail.lean": "0c79034a579a48435c94f5a9f2e40f647038419c8267ec54e6dbaef5f6aefff7",
+    "lean/PQSBImprove/Segwit/TagProvenance.lean": "61ef4c0968d33e7edd42877eded3429b37ded802d81f6ac3f95281e22a3b4493",
+    "lean/PQSBImprove/Selection/ModelBridge.lean": "7d7ade5c6a8a5e949d8db8eca4b0793daeeaeadddf8fc18729b9b4c874dffe83",
+    "lean/PQSBImprove/Selection/Opcodes.lean": "fc3ca37de2a31f152bae32c26839bde472671f39476ddac499ad8a9447e226b1",
+    "lean/PQSBImprove/Selection/OpeningBinding.lean": "5974f9d1b184dc9db6c93e01dcd597c1de7685fc832ca427a71ecb4bba302dd4",
+    "lean/PQSBImprove/Selection/PoolIsolation.lean": "ef5d664760d23380fd4e09ba138472ec6cab7aeac64a0fdd0257795497eb2ac5",
+    "lean/PQSBImprove/Selection/ProgramBridge.lean": "eee5ebcb9a74a501b42bd480eab5e887b627845e119e9e9750f87f8702492ba8",
+    "lean/PQSBImprove/Selection/ScriptSemantics.lean": "85b113172f7519480f9cb1e4d8e1833caef2d5d76843a9dd949196cfd25cfce3",
+    "lean/PQSBImprove/Selection/SourceCertificate.lean": "8251e689c9151d10c2fc1e042784ac6677a91f79defeee2de6d4a70587b796b3",
+    "lean/PQSBImprove/Selection/TraceBridge.lean": "8efbcd9ff8a29818aebe84ed5e066b89109b4273d49ea9a5e205e96c3f7847ae",
+    "lean/PQSBImprove/Selection/VerifiedSelection.lean": "27865e6003d4806592e7217094c551271ab15611aca1ad825b9259f13708aadf",
+    "lean/PQSBImprove/Selection/WitnessProjection.lean": "73a18be78c468ac32a0f482998939e1216700eaaaad1a66a883a01e7561d50da",
+    "lean/PQSBImprove/Selection/WitnessTrace.lean": "4bc12daa1f450f00d3c250e63a65e0c5a268afb83796b248674cc2dd50b375ce",
+    "lean/PQSBImprove/Sighash/AlternativeContexts.lean": "dcb6f3332685135a02987a3f0f2d30074ccb7c9b367e1714b2111aa989832b8d",
+    "lean/PQSBImprove/Sighash/BIP143.lean": "8ebef28235e4ccfa829e74e5b545d13158b39f12f16a1da1714f2ac928d6da08",
+    "lean/PQSBImprove/Sighash/Bounds.lean": "7ce6a911148bbaff62cd540a33804abc9c454f01788f7b9fd431b4df5fa28bfd",
+    "lean/PQSBImprove/Sighash/CanonicalFields.lean": "d23ed343a70a3a0f0cbe9e03559dabdee6271898844852d8005563e5e325a3fc",
+    "lean/PQSBImprove/Sighash/ComponentDependencies.lean": "866edabb3a96903795d5d4716a9c9d08196633aca0044b273bf65a643b460267",
+    "lean/PQSBImprove/Sighash/ContextBinding.lean": "320f39439f5234607f6348f83c68439648a3f2da099af22d90c9cb09fbdcf506",
+    "lean/PQSBImprove/Sighash/NonceSeparation.lean": "e9edbc468d9d39bbc485dc72f3fc83d851cfae837062da78f3c5967078746024",
+    "lean/PQSBImprove/Sighash/ObservedContexts.lean": "19e02d667307b56c2c931a998a893d3fa9d36beeabc2e1c99d0a3497068112fc",
+    "lean/PQSBImprove/Sighash/Separation.lean": "3e34f3d24efe5d0b7aab6097515722a7b3652ecf4109bb91af71746ef68775fb",
+    "lean/PQSBImprove/Sighash/Serialization.lean": "c111f8faead7d13f397953618461ae7ae1ce7267e718ae5dce293813969662ec",
+    "lean/PQSBImprove/Sighash/StableAlternatives.lean": "6d97e73f380c28ae0a83b0f226411e8668e6903eccf61562276dae3dcca6adfc",
+    "lean/PQSBImprove/Transaction/BlockSoundness.lean": "31ce02f59e35d46158d33851dfd5a9d0cb34251a5d68ec060b6a2bad08cc6b8b",
+    "lean/PQSBImprove/Transaction/Context.lean": "190817a186d48708177e3e23ba08983def857047848390297d74b7c13b97924e",
+    "lean/PQSBImprove/Transaction/CountingSoundness.lean": "b4ad023876df70dd3c146c0ec27dd7c8e9cfce861a018a3dcde26aff6ff052bf",
+    "lean/PQSBImprove/Transaction/Decode.lean": "9c6354aa5626673d5fe69d6f113a0ce4eddb18fe0426ccc8d818b064a302a883",
+    "lean/PQSBImprove/Transaction/Generated.lean": "462401c077dd03637bdaed7f37ad2a65d65389d71129f26111de515491df5961",
+    "lean/PQSBImprove/Transaction/GeneratedKeySoundness.lean": "bcb65a62a1fa36a87bb0a8cb093d9e876c86306449675056beab44827c74485d",
+    "lean/PQSBImprove/Transaction/KnowledgeSoundness.lean": "faf344440e44174ef70277b9730cf4b6721790253b09d5baef3ee5603352e91d",
+    "lean/PQSBImprove/Transaction/OracleDisclosure.lean": "6f32868fbed10c81cfe63b8022d0ee8354e8202b3c4fd7b0cde5ba4c67d6730f",
+    "lean/PQSBImprove/Transaction/OracleSoundness.lean": "e4922053ab4991a09bb175250cec2c465cc89f5cac95d81a44455dd18924b675",
+    "lean/PQSBImprove/Transaction/QueryBridge.lean": "8f0114f439cdd9deef521a22770792258e0148c635276eec1ce3e594b09a5f25",
+    "lean/PQSBImprove/Transaction/QuerySoundness.lean": "33ffce6de1b9500acaef3d412d4dca26d57d7fc128d36bb8e9847c4872e3cc2c",
+    "lean/PQSBImprove/Transaction/Reader.lean": "639c9c4d7b9ab782fcd184d2e37aeff2e87c66a3588c20b26df04fd121dbb6a0",
+    "lean/PQSBImprove/Transaction/ReleasedSoundness.lean": "fa23cb1b0ca29af1ea2f3939336728c83ca2039d620ac5a9be1aca10169304f4",
+    "lean/PQSBImprove/Transaction/Serialization.lean": "7c970ab7e2f3d106b578cc266e365f08364e48983c90922b8fbe8ab8adeab9d8",
+    "lean/PQSBImprove/Transaction/Soundness.lean": "a5cb887896b4ca1c3b0a09617c129041695cb52d3d8e90c827d0b22a6bc0fd49",
+    "lean/PQSBImprove/Transaction/Spend.lean": "a014c09eeab3ba7ff101cccd74bea83844bd6268a79cdaa95764896598b9e83c",
+    "lean/PQSBImprove/Transaction/UniqueInputs.lean": "3f064719b59292763a41d4f4cfdcce4222a16767cddd1519d6066d3280e7a2a0",
+    "lean/PQSBImprove/Transaction/UpstreamSoundness.lean": "7cc8125436ede523c0e127b9ca21fb817ac8fee681e6d9ed3eedaf223c74b5b4",
+    "lean/PQSBImprove/Transaction/Witness.lean": "11fbab786c53535897998a14879d68a1e0d291b951f121e30b90a65f4eb6149d"
+  },
+  "new_proof_modules": [
+    "PQSBImprove.Generator.SigningCoin",
+    "PQSBImprove.Generator.SigningGeometric",
+    "PQSBImprove.Generator.SigningRate",
+    "PQSBImprove.Generator.SourceSerialization",
+    "PQSBImprove.Generator.WitnessAssembly",
+    "PQSBImprove.Security.AdaptiveCurve",
+    "PQSBImprove.Security.AdaptivePuzzle",
+    "PQSBImprove.Security.AllModeSelector",
+    "PQSBImprove.Security.CanonicalBoundary",
+    "PQSBImprove.Security.CausalUniqueTrace",
+    "PQSBImprove.Security.ComponentAvoidance",
+    "PQSBImprove.Security.ComponentSelector",
+    "PQSBImprove.Security.ConditionedFlat",
+    "PQSBImprove.Security.DeferredPrivateTables",
+    "PQSBImprove.Security.EarlyInnerOwners",
+    "PQSBImprove.Security.ExternalPrefix",
+    "PQSBImprove.Security.FiberRate",
+    "PQSBImprove.Security.FirstCanonicalBlock",
+    "PQSBImprove.Security.FixedScheduleSimulation",
+    "PQSBImprove.Security.GeneratedPool",
+    "PQSBImprove.Security.GeometricRequests",
+    "PQSBImprove.Security.GeometricSchedule",
+    "PQSBImprove.Security.InnerSelector",
+    "PQSBImprove.Security.PrefixCache",
+    "PQSBImprove.Security.PrefixPuzzle",
+    "PQSBImprove.Security.PrivateBlockPrefix",
+    "PQSBImprove.Security.SourceRate",
+    "PQSBImprove.Transaction.UniqueInputs"
+  ],
+  "validation_sources_sha256": {
+    "lean/PQSBImprove.lean": "3802f6214a0bfba61207a4de7a9f5bdbbc881771735ea807dd191e1278e9cc9b",
+    "lean/lake-manifest.json": "11871ccf9d50ad072678d32e6e143364ac57bdf6e6c256e6d6d264f159571356",
+    "lean/lakefile.toml": "c4f824271ff24d292bc1f1b0c9a27be33ab077638e76ebf00d094a199a7f61af",
+    "scripts/p0/audit.py": "0e5af53eadcc4b2a2b8c64d32e641900e2e1c728dd15f6b9cb94e02df7739490",
+    "scripts/p0/check_public_tree.py": "75e5f6056703c4d12c22a250890f3cdd5f023f9909784548361c9c183aa80496",
+    "tests/signing_search.py": "6af47deb20c0840ffc58ed32306e5fda3c5b1492939c3849dd6319bf756e253c",
+    "tests/transaction_search.py": "2d5f80404408247fbe323584c1ff805f363db10e854775d2fc6ce5fc200bfea7"
+  },
+  "historical_records": {
+    "verification/p0.json": "6b8c072dc099fbf88729531c3c23e18d92e8b4ba83f76899e2c204f71c7154e0",
+    "verification/p1.json": "16bb8376ee82a82041908ff533dc4f32348b050bc8b6328fe823d312b53394c8",
+    "verification/p10.json": "250ff631599ecc8e158151c151fe6b202308612381861477195ee7fa40e8438f",
+    "verification/p11.json": "cc088e50c082d1e37025effeb5cc77e6311a757ba97489240a57b5280d528247",
+    "verification/p12.json": "16dc46560428574e880b4c8698bd99c4c76ed7b7e6248433069a5d60f7e823b6",
+    "verification/p13.json": "97c288f2a6d868c97067881c8e71fdc87d9f089007996ad53ec7053850125d75",
+    "verification/p14.json": "6d9db2f152837171f9593c00ee6219b77753e72089c51d961c541f4001eaf76e",
+    "verification/p15.json": "ea4d63089766ef25d175f94982038edd0307a424ece9f0f57ddd39b891bb6a5e",
+    "verification/p2.json": "a69caeb4faa4ec51a2b4aeea453674c7a405b31c556e43afbbe90c181e29e312",
+    "verification/p3.json": "c9c2b8250d10344a0cbd4d7ab42514f79262d5f2fc65e132ca4e8cbf77f341c8",
+    "verification/p4.json": "5d857ee7b9f58094b7626932ada0473a7cd83162f6f5ccdf5213a2a4653bbeef",
+    "verification/p5.json": "d63c90f617d6001bbf49d72ebfba1852b30b4ab4d07e8df9c5dab21490dff348",
+    "verification/p6.json": "05ea7d815b8b67485ea74ec6daf3532a2a95ee619dfcda6861c2b6fa395e3c82",
+    "verification/p7.json": "1067a4c0459e416102fc8f7e9c00d834ae00b485258ca1d9c7a82b76504a4616",
+    "verification/p8.json": "8c9f92fcc1ce149f2954052fa9d692cfafccf63146c82f4942264e97202862cd",
+    "verification/p9.json": "24bd5665fbb36aeca01adb301cd42bdc3980267a8feeef193e8ba39d9bfdafc9"
+  }
+}

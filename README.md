@@ -389,6 +389,28 @@ identify the complete shared-oracle production game with the independent
 challenge game. See [the P15 scope](lean/README.md#causal-query-histories-and-observed-signing-laws)
 and [verification record](verification/p15.json).
 
+P16 proves an exact factorization of the lazy shared-SHA execution into
+independent first-layer, unowned-inner and flat tables, retaining the complete
+result, raw transcript and cache even on failed runs. Actual generated 60-byte
+reference roots use only the first-layer table; their RIPEMD160 images determine
+the public pool. The earliest query of any of the nine canonical coordinates
+has an actual execution cut whose prefix is invariant under replacing that
+whole block. All BIP143 component messages now have a prefix/outside selector,
+including the physical 32-byte SINGLE case, with prediction and collision
+exceptions tied to that same raw log.
+
+An executable duplicate-input check removes the previously fixed selected-index
+premise. It is an explicit extra check, not a claim that local Script acceptance
+implies transaction-wide validity. P16 also proves source-shaped DER and point
+serialization, final witness assembly, and a public request-only simulator for
+a fixed nonce schedule. Its successful-return bound pays one fiber factor,
+without multiplying that factor by the number of attempts. The literal base
+forgery event and exhaustion branch are retained.
+
+The shared-oracle full-game composition, predictable prequeries and native
+implementation correspondence remain open. See [the P16 scope](lean/README.md#actual-prefix-selection-and-fixed-schedule-simulation)
+and [verification record](verification/p16.json).
+
 ## Upstream gaps and what P0 closes
 
 This comparison is against the pinned commit, not every version of upstream.
@@ -449,7 +471,9 @@ relation, or from structural script soundness to complete PQSB security.
   game to adaptive shared-SHA contexts and the deterministic production scan
   remains open. P15 derives actual prequery/first-success residual laws and a
   query-limited rejection coupling, and replaces unqueried representative
-  collisions with actual raw query events; their full-game composition is still
+  collisions with actual raw query events. P16 adds exact first-block prefix
+  locality, all-mode component selectors, actual generated-pool locality and
+  public fixed-schedule signing simulation; their full-game composition is still
   required.
 - **Verification tools:** Lean's kernel, its standard logical axioms, imported
   environments, and the external checking/build tools remain part of the trust
