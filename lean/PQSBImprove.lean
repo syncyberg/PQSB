@@ -237,3 +237,17 @@ import PQSBImprove.Security.RetainedCountingRun
 import PQSBImprove.Security.SourcePostCompletion
 import PQSBImprove.Security.SourceRetainedHistory
 import PQSBImprove.Security.SourceVisiblePrediction
+import PQSBImprove.Security.BaseClassifierOffered
+import PQSBImprove.Security.GeneratedCompletedSource
+import PQSBImprove.Security.GeneratedSourceAcceptance
+import PQSBImprove.Security.GeneratedSourceAverage
+import PQSBImprove.Security.GeneratedSourceComparison
+import PQSBImprove.Security.RecoveredOfferedRequests
+import PQSBImprove.Security.RecoveredPatchSource
+import PQSBImprove.Security.ReleasedContextBinding
+import PQSBImprove.Security.ReleasedContextHistory
+import PQSBImprove.Security.RetainedSpendClassification
+import PQSBImprove.Security.RetainedTagDisjoint
+import PQSBImprove.Security.SourceVisibleCollision
+import PQSBImprove.Security.SourceTypedHistory
+import PQSBImprove.Security.ReleasedSpendClassification

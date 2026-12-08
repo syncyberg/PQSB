@@ -539,6 +539,17 @@ signature reuse is an explicit branch, not a negligible failure event. See
 [the P27 scope](lean/README.md#physical-program-visible-events-and-derived-authentication)
 and [verification record](verification/p27.json).
 
+P28 proves the exact joint completed-source comparison and its averaging,
+instantiates the cached public/dummy base bound, and derives the actual
+recovered patch/source identity. Visible collision safety now excludes the
+released-word/equal-tag branch using logged inputs of different lengths.
+The released field label can be bound to the exact BIP143 context using
+actual component receipts. All fourteen new modules have individual kernel
+replays. The final unconditional original-game assembly remains open; the
+accepted-Boolean projection alone does not retain causal safety. See
+[the P28 scope](lean/README.md#joint-source-comparison-and-visible-acceptance-branches)
+and [verification record](verification/p28.json).
+
 ## Upstream gaps and what P0 closes
 
 This comparison is against the pinned commit, not every version of upstream.
