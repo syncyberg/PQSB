@@ -285,6 +285,28 @@ correspondence still prevent a complete PQSB soundness/unforgeability claim.
 See [the P10 scope](lean/README.md#adaptive-byte-query-and-hash-chain-reductions)
 and [verification record](verification/p10.json).
 
+P11 connects the generated-key signer's source-shaped candidate lookup, DFS,
+tag plan and transaction digest cache. The four bisect probes are proved complete
+for generated keys; each position has at most one passing signed candidate.
+The actual first tag plan is checked against the arrangement cap, and successful
+attempts retain their selected indices, signs, witness numbers and remaining pool.
+Every transaction attempt makes at most nine distinct digest requests. The
+zero-public-key filter is modeled explicitly rather than omitted from signing.
+
+The raw-spend theorem now also works with one consistent pair of SHA256 and
+RIPEMD160 functions, with exact specialization to the concrete reference checker.
+Its literal HashChain disclosure reduction preserves the accepted witness bytes.
+A separate fixed-family SHA256d reduction expands digest queries into two calls
+to the same byte oracle and preserves the complete client result. Its probability
+bound charges collisions over the entire family; it is not yet an adaptive
+shared-oracle proof for component hashes and arbitrary SHA queries.
+
+Candidate uniqueness does not establish the distribution of the first accepted
+transaction or a simulation loss of one. Those composition obligations, native
+implementation correspondence and quantum security remain open. See
+[the P11 scope](lean/README.md#source-signing-and-shared-hash-refinements)
+and [verification record](verification/p11.json).
+
 The [formalization overview](lean/README.md) states the exact proof boundary and
 remaining assumptions. These results improve proof coverage and model consistency;
 they do not constitute a complete PQSB security proof or a performance improvement.
@@ -340,7 +362,9 @@ relation, or from structural script soundness to complete PQSB security.
   probability identities. P10 proves a faithful heterogeneous base-game bound and adaptive digest-query
   bounds for a fixed finite context family and prior disclosure sets. The shared
   SHA256d/component-hash execution, actual signer distribution, adaptive disclosure
-  and classical versus quantum security remain distinct obligations.
+  and classical versus quantum security remain distinct obligations. P11 adds
+  exact source-shaped candidate/plan/cache results and a fixed-family two-layer
+  hash reduction. Neither result removes first-success or zero-key conditioning.
 - **Verification tools:** Lean's kernel, its standard logical axioms, imported
   environments, and the external checking/build tools remain part of the trust
   boundary. An axiom audit does not discharge theorem hypotheses.

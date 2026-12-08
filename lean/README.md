@@ -828,6 +828,79 @@ covers 2,021 theorem constants using only the three standard axioms. The
 namespace axiom audits, exact source hashes and these remaining boundaries.
 No new axiom, `sorry`, `native_decide`, or disabled kernel check is used.
 
+## Source signing and shared-hash refinements
+
+P11 keeps upstream code and proofs at the same unmodified submodule commit.
+The new modules are our independent refinements; their source-shaped algorithms
+are not attributed to us as new protocol constructions. The finite Python checks
+extract the original methods from the pinned checkout in place.
+
+- `Generator.UniqueSigning` proves uniqueness among all 226 generated signed
+  scalars for each supported digest pair. Integer subtraction, reduction modulo
+  the scalar order, positive-before-negative sign testing and the exact DER-length
+  lower bound are retained.
+- `Generator.SourceMatches` models the sorted signed table, `bisect_left`, the
+  signed probes `i-1`, `i`, `0`, `last`, range guards and insertion-order duplicate
+  removal. All passing generated candidates occur among those probes; the final
+  list contains at most one candidate. This proves the mathematical lookup, not
+  the implementation of Python sorting or bisect.
+- `Generator.SigningSearch` proves soundness, completeness and first-success
+  order of the assignment DFS for its explicit callback. Generated per-position
+  uniqueness makes any successful vector unique for the same digest pairs.
+- `Generator.TagPlanning` proves both directions between the fixed eleven-step
+  `follow` and upstream `TagAccepts`, recovering exact witness numbers and the
+  final pool. Its source-shaped tag search retains A/B pool order and the four
+  optimized C masks. `plan` checks the arrangement cap **after** the first tag
+  solution; failing that cap does not search later tag solutions. Successful
+  cap-one plans have exactly one arrangement. Completeness over arbitrary accepted
+  C tags still requires proving coverage by the optimized four-mask enumeration;
+  the current branch-completeness theorem states actual candidate membership.
+- `Generator.TransactionSearch` proves cached digest evaluation, early empty-row
+  rejection and original-position assignment equivalent to the direct eight-row
+  DFS. The source order evaluates the shortest signature limits first. All
+  attempts, including failed ones, use at most nine distinct digest calls.
+  `sourceTry_sound` instantiates the real candidate lookup and first-plan callback.
+- `Generator.SourceItems` preserves the exact integer/modular arithmetic and
+  zero-public-key rejection of `predicate.items` and `items_ok`. Nonzero scalar
+  keys correspond to nonzero concrete secp256k1 points; all four ECV checks hold
+  for the source's actual sign and folded scalar. For one fixed passing
+  digest difference there are exactly two excluded scalar translations. This
+  does not assert independence across eight adjacent pairs, a conditional success
+  distribution for 256-bit digests, or a signing simulation loss of one.
+- `Security.DerivableIndices` recovers each opening/tag's own original index from
+  literal HashChain derivability under an honest release and injective terminal
+  commitments. `Transaction.OracleSoundness` and `OracleDisclosure` use one
+  consistent SHA256/RIPEMD160 function pair throughout hashes, script binding,
+  digests and commitments, and specialize exactly to the concrete raw checker.
+  The conclusion preserves the entire accepted trace and gives a nonderivable
+  literal payload, noninjective setup, an explicit hash collision, or the counted
+  event. It does not assume the target forgery bound.
+- `Security.IteratedHash` and `DoubleHashCandidates` factor one finite SHA table
+  over the actual disjoint outer BIP143 bytes and 32-byte inner inputs. Composing
+  its two layers gives a returned-candidate bound
+  `(Q+1)*charge + choose(card FullInput, 2)/2^256` for a fixed family and prior.
+  The decoder is the actual big-endian 256-bit interpretation. Exact two-call
+  routing preserves the client result and digest-query transcript, with at most
+  `2Q` SHA accesses. The birthday term covers the whole future input family and
+  can be vacuous for very large families. A separate adaptive visited-cache
+  birthday bound is not substituted into it without a same-execution coupling.
+
+The SHA result still fixes the component-hash function and transaction family
+before sampling. Direct prior queries to inner SHA addresses, adaptively formed
+component hashes and the same oracle used by commitments require further joint
+simulation. The full-first-layer-exposure variant allows dependence on that
+layer, but does not discharge these remaining boundaries.
+
+The source correspondence checks cover 264 assignment cases and 288 transaction
+candidate cases, with exact outputs and digest-miss order and zero mismatches.
+Controlled callbacks isolate those algorithms; they do not validate production
+tag selection, cryptographic operations, entropy or the first-found distribution.
+All 11 new modules pass individual kernel replay, and the complete imported audit
+covers 2,357 theorem constants using only the three standard axioms.
+The [P11 record](../verification/p11.json) records exact source hashes, individual
+kernel replays, audit results and remaining obligations. Complete protocol
+soundness and quantum unforgeability are not claimed.
+
 ## What was missing upstream and what is now proved
 
 Upstream `MultiPins113.lean`, in its `StackLayout` introduction, explicitly leaves
@@ -865,13 +938,13 @@ no unexpected logical axioms were used; it does not remove any of these premises
 | T3 | Key length, [PublicKey.lean](PQSBImprove/Encoding/PublicKey.lean), and [DecodeProofs.lean](PQSBImprove/Curve/DecodeProofs.lean) | P4 proves 33/65-byte envelope length. P6 proves exact in-range coordinate interpretation, compressed/full/hybrid decoder soundness and completeness, and nonzero curve-point construction. Universal correspondence to Core's C parser remains open; direct native-parser differential tests are finite evidence. |
 | T4 | Commitment loading and original occurrence indices | Loading is proved for arbitrary typed pools. P7 lifts the same depth transcript to unique `Fin 113` labels and authenticates openings/tags against their selected reference occurrences or exhibits collisions. Repeated commitment values are allowed. Only the older entry-model corollary needs value uniqueness. Python-generator correspondence remains T6. |
 | T5 | [Raw transaction soundness](PQSBImprove/Transaction/CountingSoundness.lean) and [resource bounds](PQSBImprove/Segwit/Resources.lean) | P7 composes canonical raw parsing, outpoint/amount/witness association, native P2WSH binding, concrete hashes/curve, all 33 ECV facts and indexed counting. Script, opcode, stack and element limits are proved for the fixed construction. Universal Core acceptance to reference execution is unproved, including flags and optimized native cryptography. Unsupported reference opcodes fail. Honest-signing completeness is separate. |
-| T6 | [Source generator](PQSBImprove/Generator/Refinement.lean), [key model](PQSBImprove/Generator/ReferenceKeys.lean), and [capped search](PQSBImprove/Generator/ArrangementSearch.lean) | P8 proves arbitrary-payload script refinement. P9 proves actual scalar-formula/DER properties and source-shaped arrangement-cap soundness, with pinned-source differential evidence. Python extraction/runtime/compiler correspondence and universal Core refinement remain open. No upstream source is copied or modified. |
-| T7 | Concrete counting and abstract security composition | Curve/counting premises, literal payload/derivability/release connections, concrete-table event identification and source-shaped cap-one count are proved. P9 adds ideal conditional key guessing, faithful heterogeneous hash interfaces, honest-chain collision and fixed-target fresh-query bounds. P10 proves the literal generated-key classical base-game bound and adaptive actual-byte digest-query bounds for a fixed finite context family and fixed prior sets. Shared-oracle SHA256d/component hashes, adaptive prior disclosure, actual signer distribution, `ForgerBound`, `Simulatable` and composed PQSB unforgeability remain open. |
+| T6 | [Source generator](PQSBImprove/Generator/Refinement.lean), [key model](PQSBImprove/Generator/ReferenceKeys.lean), and [transaction candidate pass](PQSBImprove/Generator/TransactionSearch.lean) | P8 proves arbitrary-payload script refinement. P9 proves scalar-formula/DER and arrangement-cap properties. P11 proves source-shaped four-probe lookup completeness, assignment, first tag planning, digest-cache refinement and zero-key rejection, with finite pinned-source differential evidence. Optimized tag enumeration completeness, prefilter/nonce/witness composition, Python extraction/runtime/compiler correspondence and universal Core refinement remain open. No upstream source is copied or modified. |
+| T7 | Concrete counting and abstract security composition | Curve/counting premises, literal payload/derivability/release connections, concrete-table event identification and source-shaped cap-one count are proved. P10 proves the literal generated-key classical base-game bound and adaptive digest-query bounds for a fixed finite family and prior. P11 gives a consistent raw-spend hash interface and fixed-family SHA256d composition with an explicit whole-family birthday term. Arbitrary raw/shared SHA queries, component hashes, adaptive prior disclosure, actual signer distribution, `ForgerBound`, `Simulatable` and composed PQSB unforgeability remain open. |
 | T8 | Lean 4.36.0, imported environments, audits, and module replays | Trust remains in the kernel and its standard axioms `propext`, `Classical.choice`, and `Quot.sound`, along with the toolchain/artifacts used to check them. Individual `leanchecker` replays use imported environments; they are not a second independent kernel implementation or a fresh replay of every dependency. A Git pin fixes provenance, not correctness. |
 | T9 | Positional authentication and [generated keys](PQSBImprove/Generator/ReferenceKeys.lean) | The same actual values authenticate to selected occurrences or expose hash collisions. P8 proves the literal derivability-to-index reduction with explicit exceptions. P9 eliminates duplicate-secret exceptions for generated keys by scalar/DER injectivity. P10 bounds the literal nonderivable base-game event under faithful independent ideal tables. Concrete SHA256 collisions and the full protocol-game connection remain separate. |
 | T10 | Concrete primes and group order in [Primality.lean](PQSBImprove/ECDSA/Primality.lean), [Field.lean](PQSBImprove/Curve/Field.lean), and [Cardinality.lean](PQSBImprove/Curve/Cardinality.lean) | Closed inside Lean: both coordinate/scalar primes, the generator order, whole curve-group cardinality, scalar module, and generator bijection are proved. No external primality, cofactor, order, or Hasse premise is used. Refinement of optimized native arithmetic remains T5/T6. |
 | T11 | UTXO snapshot and ledger state | Complete outpoint matching, first-match lookup, selected amount and witness association are proved. The supplied snapshot is not proved authentic, unique, unspent, or connected to a valid chain. Monetary, transaction-wide and block validity checks are not part of this local spending checker. |
-| T12 | Production key generation and signing search | P9 proves ideal `GuessBound` at `1/spread`, conditional on all other secret bytes, for any permutation distribution with independent uniform offsets. Source-shaped cap acceptance bounds the actual arrangement count. RNG/runtime correspondence, setup-abort conditioning, deterministic search/first-found distribution, ordinary RFC6979 signing and `Simulatable` remain open. P10 removes the ≤520-byte query restriction for the base game at every finite maximum length through exact outside-query simulation; honest outside-domain operations and the shared digest oracle remain separate. Quantum queries and uncapped retries are separate. |
+| T12 | Production key generation and signing search | P9 proves ideal `GuessBound` at `1/spread`, conditional on all other secret bytes, for any permutation distribution with independent uniform offsets. P11 proves unique per-position candidates, source-shaped DFS/first-plan/cache behavior and exact zero-key exclusions. Uniqueness is not a first-success distribution or a proof of simulation loss one. RNG/runtime correspondence, setup-abort conditioning, predictable nonce prequeries, adjacent-pair zero-key conditioning, ordinary RFC6979 signing and `Simulatable` remain open. P10 handles every finite maximum byte-query length for the base game; shared digest composition and quantum queries remain separate. |
 
 The current deterministic claim is: **acceptance by the concrete raw-byte reference
 checker either exposes an explicit commitment/script hash collision or yields one
