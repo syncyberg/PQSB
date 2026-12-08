@@ -307,6 +307,26 @@ implementation correspondence and quantum security remain open. See
 [the P11 scope](lean/README.md#source-signing-and-shared-hash-refinements)
 and [verification record](verification/p11.json).
 
+P12 proves the exact support of the source-shaped signing attempt, including
+optimized tag enumeration, the `near_keys` prefilter and the first-plan cap check.
+Joint counting retains all nine 256-bit digest words and the shared zero-key
+filter; the proved correction factor is less than `1 + 2^-117`, rather than an
+assumed loss of one. A fresh fixed nonce-table scan has an exact first-success
+law, including its returned position, consumed prefix and exhaustion result.
+
+The new lazy SHA256d simulation permits arbitrary adaptive raw SHA queries,
+including prequeried inner addresses, and charges `q*(q-1)/(2*2^256)` for `q`
+raw calls. Accepted-witness locality needs only nine canonical and sixteen actual
+short-signature digest cells; completing them adds at most 50 raw SHA calls.
+Actual completed receipts establish agreement with the simulator's flat table
+and transfer the same accepted result to the counting event.
+Canonical ALL input labels are now independent of the component-hash function.
+These results still require composition with adaptive contexts, prior disclosures
+and the literal signing simulator. They do not prove native implementation
+refinement, a random-oracle property of concrete SHA256, or quantum security.
+See [the P12 scope](lean/README.md#exact-signing-support-and-lazy-sha-simulation)
+and [verification record](verification/p12.json).
+
 The [formalization overview](lean/README.md) states the exact proof boundary and
 remaining assumptions. These results improve proof coverage and model consistency;
 they do not constitute a complete PQSB security proof or a performance improvement.
@@ -364,7 +384,9 @@ relation, or from structural script soundness to complete PQSB security.
   SHA256d/component-hash execution, actual signer distribution, adaptive disclosure
   and classical versus quantum security remain distinct obligations. P11 adds
   exact source-shaped candidate/plan/cache results and a fixed-family two-layer
-  hash reduction. Neither result removes first-success or zero-key conditioning.
+  hash reduction. P12 adds exact fresh-table first-success laws, joint zero-key
+  fiber bounds and a lazy arbitrary-byte SHA reduction. Connecting these results
+  to adaptive contexts/disclosures and the literal protocol simulator remains open.
 - **Verification tools:** Lean's kernel, its standard logical axioms, imported
   environments, and the external checking/build tools remain part of the trust
   boundary. An axiom audit does not discharge theorem hypotheses.
