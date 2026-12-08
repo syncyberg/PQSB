@@ -482,6 +482,19 @@ witness. Complete protocol soundness remains open. See
 [the P22 scope](lean/README.md#generated-execution-and-public-witness-decoding)
 and [verification record](verification/p22.json).
 
+P23 charges generated-pool guard failure in the unconditioned alpha/RIPEMD
+experiment and makes freshness of the successful release explicit. The
+concrete comparison now supports a fresh offered event with exposure
+`(3*(Qpre+4)+Qpost)*upperRate`, retaining signing exhaustion. Fresh programming
+preserves the entire physical prephase, while retained scan receipts and
+actual component pairs agree with the restored post source. A public
+request/witness adapter has the original full-byte base bound
+`securityBound(Q+19)`. The accepted-spend bridge still needs causal erasure
+accounting and treatment of forged openings that overlap programmed SHA
+addresses; neither is assumed away. See
+[the P23 scope](lean/README.md#fresh-releases-and-retained-physical-history)
+and [verification record](verification/p23.json).
+
 ## Upstream gaps and what P0 closes
 
 This comparison is against the pinned commit, not every version of upstream.

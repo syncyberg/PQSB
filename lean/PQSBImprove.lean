@@ -162,3 +162,11 @@ import PQSBImprove.Security.VirtualScanCounting
 import PQSBImprove.Security.VirtualScanPrefix
 import PQSBImprove.Security.WholeSigningSimulation
 import PQSBImprove.Security.WitnessPayloadDecoder
+import PQSBImprove.Security.FreshReleasedLabel
+import PQSBImprove.Security.FreshSourcePrefix
+import PQSBImprove.Security.GeneratedFreshExecution
+import PQSBImprove.Security.GeneratedSetupCharge
+import PQSBImprove.Security.MinimalScanReceipts
+import PQSBImprove.Security.MinimalScanRestore
+import PQSBImprove.Security.RestoredComponents
+import PQSBImprove.Security.WitnessBaseReduction
