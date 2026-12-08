@@ -507,6 +507,17 @@ soundness remains open. See
 [the P24 scope](lean/README.md#public-offered-programs-and-causal-erasure)
 and [verification record](verification/p24.json).
 
+P25 derives the concrete rejected-coordinate window charge, preserves the
+successful candidate's public receipts, and proves counting against the
+retained scan history. It connects the public patch preparation to the real
+cache, absorbs the actual 113-root loader without exposing its private query
+log, and extracts the base adversary's witness directly from spending bytes
+without extra queries. A discarded physical prefix preserves the original
+base budget. The literal honest-request interpreter is also proved. Final
+accepted-spend transfer and the original-game composition remain open. See
+[the P25 scope](lean/README.md#retained-scan-windows-and-public-game-interfaces)
+and [verification record](verification/p25.json).
+
 ## Upstream gaps and what P0 closes
 
 This comparison is against the pinned commit, not every version of upstream.
