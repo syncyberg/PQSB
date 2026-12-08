@@ -249,6 +249,28 @@ secrets from separated cells, rather than uniformly from all 256-bit scalars.
 The level's cap of one limits released arrangements, not signing retries.
 These distinctions remain explicit in the trust register.
 
+P9 constructs the reference openings from the actual separated-cell scalar
+formula and proves canonical DER roundtrip, low-S range, distinct opening bytes,
+and separation of all 226 signed values. The new
+[`generated_key_spend_sound`](lean/PQSBImprove/Transaction/GeneratedKeySoundness.lean)
+instantiates the full raw-spend chain with those keys; duplicate-secret exceptions
+are eliminated by proof. The concrete SHA256d query table is identified with the
+same event used by the finite probability bound.
+
+The source-shaped capped arrangement enumerator now proves that an accepted cap
+bounds the upstream arrangement count. An accepted released pair passing cap one
+therefore has multiplicity exactly one; this is no longer a supplied counting
+premise in that model. The independent exhaustive certificate also reuses the
+pinned upstream search, without copying it.
+
+P9 further proves the upstream conditional `GuessBound` at `1/spread` for ideal
+independent cell offsets under any permutation distribution, with exactly zero
+duplicate-secret probability. Separate SHA256/RIPEMD160 output types provide a
+faithful finite hash-chain interface, honest-chain collision bounds and a weighted
+fresh-query lemma. The full nonderivable-event reduction and adaptive signer
+composition are still being completed. See [the P9 scope](lean/README.md#generated-keys-and-heterogeneous-security)
+and [verification record](verification/p9.json).
+
 The [formalization overview](lean/README.md) states the exact proof boundary and
 remaining assumptions. These results improve proof coverage and model consistency;
 they do not constitute a complete PQSB security proof or a performance improvement.
@@ -287,7 +309,8 @@ relation, or from structural script soundness to complete PQSB security.
   original bytes and selected UTXO. Snapshot authenticity, uniqueness, and
   unspentness remain an external ledger boundary.
   The earlier script theorems take 113 typed commitments and an arbitrary witness;
-  P7 takes reference openings and raw transaction/index/UTXO inputs. Loading order
+  P7 takes reference openings and raw transaction/index/UTXO inputs; P9 constructs
+  those openings from proved separated-cell keys and canonical DER. Loading order
   and the codec round trip are proved. The older entry-model corollary still
   needs pool uniqueness.
 - **Implementation correspondence:** concrete Lean bytes, parsing, and execution
@@ -314,7 +337,9 @@ and all 33 ECV conclusions to upstream counting.
 **Complete protocol soundness is still open:** external implementation refinement
 and security composition remain. No new logical axiom or
 assumed verifier-soundness theorem was introduced. Lean's kernel TCB is unchanged;
-P7 removes caller-supplied hash/context interfaces from the new top theorem.
+P7 removes caller-supplied hash/context interfaces; P9 supplies generated reference
+keys, removes duplicate-secret exceptions, and connects the executable source-shaped
+cap to the exact count. The complete security reduction remains open.
 
 ## Reproduce
 
@@ -341,6 +366,8 @@ python3 tests/selection_bounds.py
 python3 tests/bytecode.py
 python3 tests/segwit.py
 python3 tests/source_generator.py
+python3 tests/key_material.py
+python3 tests/arrangement_search.py
 python3 tests/binding.py
 python3 tests/encoding.py
 python3 tests/sighash.py

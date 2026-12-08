@@ -1,0 +1,1634 @@
+{
+  "milestone": "P9 generated reference keys, source-shaped arrangement cap, heterogeneous interfaces and ideal setup bounds",
+  "full_protocol_soundness_proved": false,
+  "generated_reference_raw_spend_to_upstream_query_event_proved": true,
+  "upstream_repository": "https://github.com/EspressoSystems/PQSB",
+  "upstream_commit": "3580b122962cca4089b92ae11cbd0ab1791682c5",
+  "upstream_source_modified": false,
+  "toolchain": "Lean 4.36.0; P8 dependency manifests unchanged",
+  "scope": {
+    "commitments": 113,
+    "schedule": "AllBlCllllf",
+    "joins": "422",
+    "first_gate_limits": [
+      55,
+      56,
+      57,
+      58
+    ],
+    "gate_frames": 8,
+    "signature_checks": 33,
+    "witness_items": 44,
+    "wire_witness_items_including_script": 45
+  },
+  "top_theorem": "PQSBImprove.Transaction.generated_key_spend_sound",
+  "acceptance_scope": "Source-shaped verifyGenerated raw-byte checker with the commitment pool constructed from the proved separated-cell scalar formula and canonical reference DER openings. Arbitrary cell permutation and bounded offsets, supported first gate limit, public key length <=75; same UTXO snapshot boundary as P7/P8.",
+  "conclusion": "Preserves complete prepared transaction, witness, all 33 ECV checks, exact selection and release payload, and explicit script/commitment collisions. Literal honest prior transcript yields nonderivability, a selected SHA256 tag collision, or membership of the concrete 2304-entry SHA256d response table in the counted query event. Duplicate-secret branches are eliminated by proved generated scalar/DER injectivity.",
+  "proved": {
+    "key_material": "Actual L/lo/hi/width/spread formulas; scalar bounds, low-S, 32-byte scalar payload, 60-byte opening, injectivity, all 226 signed values separated by >2L on both circular arcs; kernel 2^244 <= spread <2^245",
+    "reference_keys": "Big-endian and strict DER parser/encoder roundtrip; generated ReferenceOpening discharges parsing/range/fixed-r/SIGHASH_ALL; exact bytes injective without a hash assumption",
+    "source_cap": "Generic source-shaped cutoff=min(cap+1, found+leaves). Every upstream valid arrangement injects into source-model leaf labels. Source-model returned count <=cap implies tagArrangementCount<=cap; an accepted released pair passing cap1 has exactly one arrangement. No exact uncapped leaf/count equivalence or Python-runtime theorem claimed",
+    "independent_certificate": "Alternate executable cap1 checker reuses upstream tagSearch and its existing soundness theorem. Kernel positive/negative upstream examples. Conditional fixed-query integer bounds <2^-63/71/79/87 +2^-123, not adaptive security levels",
+    "query_link": "Concrete SHA256d words reduce to actual ECV messages. Unused ALL alternatives do not affect relaxed predicate. Concrete prior-count membership iff concrete response table belongs to the ideal-event predicate",
+    "typed_hashes": "Exact bounded items <=520 bytes, separate 256/160-bit output ranges and samplers, concrete byte/hash bridges, literal upstream commit/check embedding, malformed-tag collision branch, support proof that lifted sampler is not homogeneous uniform",
+    "key_sampling": "Literal upstream GuessBound at 1/spread conditioned on all other exact secret bytes, for arbitrary cell-permutation mixture and independent uniform offsets. Every supported result is a generated reference vector; duplicate probability exactly zero",
+    "heterogeneous_bounds": "Honest-chain collision <=choose(N,2)*(2^-256+2^-160) for distinct secrets, connection to upstream ChainDistinct, independent secret sampling and explicit duplicate term. Adaptive fresh-query bound against fixed targets charges N/2^256 or N/2^160 by algorithm",
+    "generated_setup": "Combines generated ideal secret sampler with heterogeneous tables, removes duplicate-secret term, and bounds unconditional duplicate-commitment setup-abort probability. No success conditioning or repeated-setup security theorem"
+  },
+  "axiom_audit": {
+    "theorem_constants": 1665,
+    "allowed": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "new_axioms": false,
+    "sorry": false,
+    "native_decide": false,
+    "kernel_checks_disabled": false,
+    "command": "python3 scripts/p0/audit.py selection"
+  },
+  "kernel_replay": [
+    {
+      "module": "PQSBImprove.Generator.KeyMaterial",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Generator.KeyMaterial"
+      ],
+      "exit_code": 0,
+      "seconds": 9.142,
+      "output": ""
+    },
+    {
+      "module": "PQSBImprove.Generator.ReferenceKeys",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Generator.ReferenceKeys"
+      ],
+      "exit_code": 0,
+      "seconds": 9.189,
+      "output": ""
+    },
+    {
+      "module": "PQSBImprove.Generator.ArrangementCertificate",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Generator.ArrangementCertificate"
+      ],
+      "exit_code": 0,
+      "seconds": 12.657,
+      "output": ""
+    },
+    {
+      "module": "PQSBImprove.Generator.ArrangementSearch",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Generator.ArrangementSearch"
+      ],
+      "exit_code": 0,
+      "seconds": 8.197,
+      "output": ""
+    },
+    {
+      "module": "PQSBImprove.Security.TypedHashChain",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.TypedHashChain"
+      ],
+      "exit_code": 0,
+      "seconds": 8.305,
+      "output": ""
+    },
+    {
+      "module": "PQSBImprove.Security.KeySampling",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.KeySampling"
+      ],
+      "exit_code": 0,
+      "seconds": 8.373,
+      "output": ""
+    },
+    {
+      "module": "PQSBImprove.Security.HeterogeneousBounds",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.HeterogeneousBounds"
+      ],
+      "exit_code": 0,
+      "seconds": 8.392,
+      "output": ""
+    },
+    {
+      "module": "PQSBImprove.Security.GeneratedChain",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Security.GeneratedChain"
+      ],
+      "exit_code": 0,
+      "seconds": 8.271,
+      "output": ""
+    },
+    {
+      "module": "PQSBImprove.Transaction.QueryBridge",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Transaction.QueryBridge"
+      ],
+      "exit_code": 0,
+      "seconds": 8.429,
+      "output": ""
+    },
+    {
+      "module": "PQSBImprove.Transaction.QuerySoundness",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Transaction.QuerySoundness"
+      ],
+      "exit_code": 0,
+      "seconds": 8.087,
+      "output": ""
+    },
+    {
+      "module": "PQSBImprove.Transaction.GeneratedKeySoundness",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Transaction.GeneratedKeySoundness"
+      ],
+      "exit_code": 0,
+      "seconds": 8.851,
+      "output": ""
+    }
+  ],
+  "kernel_replay_limit": "Eleven individual new modules replayed against imported environments. The import-only root builds and its entire imported theorem namespace is audited. Historical namespace-batch checker crash remains recorded in P7; no checker bypass used.",
+  "validation": {
+    "build": {
+      "command": "lake build +PQSBImprove",
+      "exit_code": 0,
+      "jobs": 6344
+    },
+    "key_material": {
+      "upstream_commit": "3580b122962cca4089b92ae11cbd0ab1791682c5",
+      "source_files": [
+        {
+          "path": "upstream/PQSB/pqai-btc-everything/implementation-app/qsb2/p2wsh.py",
+          "sha256": "6b7f359c57f14b684a7961e7af6498fdfa23325669a252b867ff07241630e55d"
+        },
+        {
+          "path": "upstream/PQSB/pqai-btc-everything/implementation-app/qsb2/p2wsh_tags.py",
+          "sha256": "d6163be7b8c72ff3f952419586f693b227bd1cc40e640838d710506fa7ad020e"
+        },
+        {
+          "path": "upstream/PQSB/pqai-btc-everything/implementation-app/qsb2/predicate.py",
+          "sha256": "960fe388f6534a7eb8478bb9160dc920aad6515173552d65f717c156fa329e7d"
+        },
+        {
+          "path": "upstream/PQSB/pqai-btc-everything/implementation-app/qsb2/ecc.py",
+          "sha256": "38c4496483c141e8849111991e5414142c94484171d46c19b34f6a1c927ac614"
+        }
+      ],
+      "generate_normalized_ast_sha256": "0a22c1302b1d0e4a8dcea3dac304aa80d387cb550726d02104fc062f01c05525",
+      "source_generation_batches": 64,
+      "source_generated_scalars": 7232,
+      "controlled_entropy_calls": 7296,
+      "native_python_setup_checks": 4,
+      "distinct_cell_offset_cases": 665,
+      "lean_requests": 666,
+      "constants": {
+        "radius": "226156424291633194186662080095093570025917938800079226639565593765455331327",
+        "lower": "226156424291633194186662080095093570025917938800079226639565593765455331328",
+        "upper": "57669888194366464517598830424248860356392864200737372964663015976993625415841",
+        "width": "508351608584733020561169631364192626428026073114489325115251773302904160039",
+        "spread": "56038760001466632187845471174005486376190195514330871836120585771993497384",
+        "order": "115792089237316195423570985008687907852837564279074904382605163141518161494337",
+        "fixed_r": "86918276961810349294276103416548851884759982251107"
+      },
+      "mismatches": 0,
+      "failures": [],
+      "scope": "Finite source/Lean formula and DER comparisons with controlled entropy; no OS RNG, shuffle/randbelow distribution, successful-setup conditioning or Python-runtime proof."
+    },
+    "arrangement_search": {
+      "upstream_commit": "3580b122962cca4089b92ae11cbd0ab1791682c5",
+      "source_file": "upstream/PQSB/pqai-btc-everything/implementation-app/qsb2/p2wsh_tags.py",
+      "source_sha256": "d6163be7b8c72ff3f952419586f693b227bd1cc40e640838d710506fa7ad020e",
+      "function_ast_sha256": {
+        "events": "878e457437864b8fd2610e6ae6507cc56b529d25a5f1472810a3469470d15a1c",
+        "_prep": "96f938ba1073df2996a02e7eae949509f2483acffb83212692a2c0d94f9b4c37",
+        "join": "cb9b9f2b47af0cd8eae7d830b35302fdc84a1fc900e3a57e3d6682b870b4b006",
+        "arrangements": "5d2d6f9e69e2478e243bf96b3a81c2c0b5e86de5513526fc093e10905b0a6ea0"
+      },
+      "fixture_source_sha256": "4a4f4e124c99fae52c36b3ada3b9b3768407f34ad5a9aa20622ed3d771584319",
+      "cases": 52,
+      "lean_requests": 208,
+      "mismatches": [],
+      "records": [
+        {
+          "case": "tagExample",
+          "cap": 0,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagExample",
+          "cap": 1,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagExample",
+          "cap": 2,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagExample",
+          "cap": 5,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagVec01",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec01",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec01",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec01",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec02",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec02",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec02",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec02",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec03",
+          "cap": 0,
+          "uncapped_source_count": 2,
+          "expected": 1
+        },
+        {
+          "case": "tagVec03",
+          "cap": 1,
+          "uncapped_source_count": 2,
+          "expected": 2
+        },
+        {
+          "case": "tagVec03",
+          "cap": 2,
+          "uncapped_source_count": 2,
+          "expected": 2
+        },
+        {
+          "case": "tagVec03",
+          "cap": 5,
+          "uncapped_source_count": 2,
+          "expected": 2
+        },
+        {
+          "case": "tagVec04",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec04",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec04",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec04",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec05",
+          "cap": 0,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagVec05",
+          "cap": 1,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagVec05",
+          "cap": 2,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagVec05",
+          "cap": 5,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagVec06",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec06",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec06",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec06",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec07",
+          "cap": 0,
+          "uncapped_source_count": 2,
+          "expected": 1
+        },
+        {
+          "case": "tagVec07",
+          "cap": 1,
+          "uncapped_source_count": 2,
+          "expected": 2
+        },
+        {
+          "case": "tagVec07",
+          "cap": 2,
+          "uncapped_source_count": 2,
+          "expected": 2
+        },
+        {
+          "case": "tagVec07",
+          "cap": 5,
+          "uncapped_source_count": 2,
+          "expected": 2
+        },
+        {
+          "case": "tagVec08",
+          "cap": 0,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagVec08",
+          "cap": 1,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagVec08",
+          "cap": 2,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagVec08",
+          "cap": 5,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagVec09",
+          "cap": 0,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagVec09",
+          "cap": 1,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagVec09",
+          "cap": 2,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagVec09",
+          "cap": 5,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagVec10",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec10",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec10",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec10",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec11",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec11",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec11",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec11",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec12",
+          "cap": 0,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagVec12",
+          "cap": 1,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagVec12",
+          "cap": 2,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagVec12",
+          "cap": 5,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagVec13",
+          "cap": 0,
+          "uncapped_source_count": 2,
+          "expected": 1
+        },
+        {
+          "case": "tagVec13",
+          "cap": 1,
+          "uncapped_source_count": 2,
+          "expected": 2
+        },
+        {
+          "case": "tagVec13",
+          "cap": 2,
+          "uncapped_source_count": 2,
+          "expected": 2
+        },
+        {
+          "case": "tagVec13",
+          "cap": 5,
+          "uncapped_source_count": 2,
+          "expected": 2
+        },
+        {
+          "case": "tagVec14",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec14",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec14",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec14",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec15",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec15",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec15",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec15",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec16",
+          "cap": 0,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagVec16",
+          "cap": 1,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagVec16",
+          "cap": 2,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagVec16",
+          "cap": 5,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagVec17",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec17",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec17",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec17",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec18",
+          "cap": 0,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagVec18",
+          "cap": 1,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagVec18",
+          "cap": 2,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagVec18",
+          "cap": 5,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagVec19",
+          "cap": 0,
+          "uncapped_source_count": 2,
+          "expected": 1
+        },
+        {
+          "case": "tagVec19",
+          "cap": 1,
+          "uncapped_source_count": 2,
+          "expected": 2
+        },
+        {
+          "case": "tagVec19",
+          "cap": 2,
+          "uncapped_source_count": 2,
+          "expected": 2
+        },
+        {
+          "case": "tagVec19",
+          "cap": 5,
+          "uncapped_source_count": 2,
+          "expected": 2
+        },
+        {
+          "case": "tagVec20",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec20",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec20",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec20",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec21",
+          "cap": 0,
+          "uncapped_source_count": 3,
+          "expected": 1
+        },
+        {
+          "case": "tagVec21",
+          "cap": 1,
+          "uncapped_source_count": 3,
+          "expected": 2
+        },
+        {
+          "case": "tagVec21",
+          "cap": 2,
+          "uncapped_source_count": 3,
+          "expected": 3
+        },
+        {
+          "case": "tagVec21",
+          "cap": 5,
+          "uncapped_source_count": 3,
+          "expected": 3
+        },
+        {
+          "case": "tagExample_reversed",
+          "cap": 0,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagExample_reversed",
+          "cap": 1,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagExample_reversed",
+          "cap": 2,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagExample_reversed",
+          "cap": 5,
+          "uncapped_source_count": 1,
+          "expected": 1
+        },
+        {
+          "case": "tagExample_duplicate_opening",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagExample_duplicate_opening",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagExample_duplicate_opening",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagExample_duplicate_opening",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagExample_duplicate_tag",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagExample_duplicate_tag",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagExample_duplicate_tag",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagExample_duplicate_tag",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagExample_overlap",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagExample_overlap",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagExample_overlap",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagExample_overlap",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec03_reversed",
+          "cap": 0,
+          "uncapped_source_count": 2,
+          "expected": 1
+        },
+        {
+          "case": "tagVec03_reversed",
+          "cap": 1,
+          "uncapped_source_count": 2,
+          "expected": 2
+        },
+        {
+          "case": "tagVec03_reversed",
+          "cap": 2,
+          "uncapped_source_count": 2,
+          "expected": 2
+        },
+        {
+          "case": "tagVec03_reversed",
+          "cap": 5,
+          "uncapped_source_count": 2,
+          "expected": 2
+        },
+        {
+          "case": "tagVec03_duplicate_opening",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec03_duplicate_opening",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec03_duplicate_opening",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec03_duplicate_opening",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec03_duplicate_tag",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec03_duplicate_tag",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec03_duplicate_tag",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec03_duplicate_tag",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec03_overlap",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec03_overlap",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec03_overlap",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec03_overlap",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec19_reversed",
+          "cap": 0,
+          "uncapped_source_count": 2,
+          "expected": 1
+        },
+        {
+          "case": "tagVec19_reversed",
+          "cap": 1,
+          "uncapped_source_count": 2,
+          "expected": 2
+        },
+        {
+          "case": "tagVec19_reversed",
+          "cap": 2,
+          "uncapped_source_count": 2,
+          "expected": 2
+        },
+        {
+          "case": "tagVec19_reversed",
+          "cap": 5,
+          "uncapped_source_count": 2,
+          "expected": 2
+        },
+        {
+          "case": "tagVec19_duplicate_opening",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec19_duplicate_opening",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec19_duplicate_opening",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec19_duplicate_opening",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec19_duplicate_tag",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec19_duplicate_tag",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec19_duplicate_tag",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec19_duplicate_tag",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec19_overlap",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec19_overlap",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec19_overlap",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec19_overlap",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec21_reversed",
+          "cap": 0,
+          "uncapped_source_count": 3,
+          "expected": 1
+        },
+        {
+          "case": "tagVec21_reversed",
+          "cap": 1,
+          "uncapped_source_count": 3,
+          "expected": 2
+        },
+        {
+          "case": "tagVec21_reversed",
+          "cap": 2,
+          "uncapped_source_count": 3,
+          "expected": 3
+        },
+        {
+          "case": "tagVec21_reversed",
+          "cap": 5,
+          "uncapped_source_count": 3,
+          "expected": 3
+        },
+        {
+          "case": "tagVec21_duplicate_opening",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec21_duplicate_opening",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec21_duplicate_opening",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec21_duplicate_opening",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec21_duplicate_tag",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec21_duplicate_tag",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec21_duplicate_tag",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec21_duplicate_tag",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec21_overlap",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec21_overlap",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec21_overlap",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "tagVec21_overlap",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_00",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_00",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_00",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_00",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_01",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_01",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_01",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_01",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_02",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_02",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_02",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_02",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_03",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_03",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_03",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_03",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_04",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_04",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_04",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_04",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_05",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_05",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_05",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_05",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_06",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_06",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_06",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_06",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_07",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_07",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_07",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_07",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_08",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_08",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_08",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_08",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_09",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_09",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_09",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_09",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_10",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_10",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_10",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_10",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_11",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_11",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_11",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "random_11",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "empty",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "empty",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "empty",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "empty",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "missing_opening",
+          "cap": 0,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "missing_opening",
+          "cap": 1,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "missing_opening",
+          "cap": 2,
+          "uncapped_source_count": 0,
+          "expected": 0
+        },
+        {
+          "case": "missing_opening",
+          "cap": 5,
+          "uncapped_source_count": 0,
+          "expected": 0
+        }
+      ],
+      "scope": "Finite extracted-source/runtime comparison; universal cap acceptance soundness is proved separately in Lean."
+    },
+    "historical_regression_scope": "P0-P8 proof modules and dependency manifests unchanged; existing results retained as historical evidence rather than claimed newly rerun.",
+    "public_tree": "Audited against staged public Git index before publication; private files, raw artifacts and next-stage work excluded"
+  },
+  "remaining_obligations": [
+    "Universal source/runtime/compiler correspondence for Python, pinned Core C++ and native cryptographic implementations; independent FIPS/design-spec equivalence of reference hashes",
+    "Full heterogeneous base forgery reduction for actual secret-derived targets and nonderivable values, including queries outside the current <=520-byte ideal domain",
+    "Original single-digest adversary to fresh nine-word blocks, prior/adaptive alternative tables, previous ALL queries, shared component hashes and SHA256d composition",
+    "Actual RNG refinement and setup-abort conditioning; full deterministic search/first-found distribution, ordinary RFC6979 signing, ForgerBound, Simulatable and composed classical security",
+    "UTXO snapshot authenticity, uniqueness and unspentness; full transaction/chain validation beyond local spending",
+    "Quantum queries, uncapped retries and other schedules remain separately scoped"
+  ],
+  "proof_sources_sha256": {
+    "lean/PQSBImprove.lean": "0adbd5065663c336ff9ad9ea54262a22274a43c15e111e164e48441fc87f1952",
+    "lean/PQSBImprove/Bytecode.lean": "04bbdfe54b50ae837d2caf52d7ea500ba59c304977875b39f3f52e3599cc248a",
+    "lean/PQSBImprove/BytecodeSoundness.lean": "d6b0af3b1b30a0d7554f08a413d70f300a9fe8db39428e4dcaf838e3563553c9",
+    "lean/PQSBImprove/CommitmentLoading.lean": "cd8de12850fdee094e09185c5b06a65f269f5864ef7f63e077718fb37da020af",
+    "lean/PQSBImprove/Curve/Cardinality.lean": "2898474700cf81d8dccc716a8300406c072b3188bc6a83d2ad441422c391633e",
+    "lean/PQSBImprove/Curve/Counting.lean": "e0c4c9f688e23bbc36b5001f1ca44ff6a6951b34f143b4fe529eab747601041f",
+    "lean/PQSBImprove/Curve/Decode.lean": "0ea80d0f8d8ec8448bb825899102f537b8b0655fd42086d6313cca232876cca0",
+    "lean/PQSBImprove/Curve/DecodeProofs.lean": "ed23403a65ba0a02bcca5e8387dce6e0c126abd3bd6ec4a11d2ab7bc07c51ab2",
+    "lean/PQSBImprove/Curve/DigestSampling.lean": "dac34bd2a0effa5b0ba333668332b4d307881f5c282cbd386777ee714c6515c3",
+    "lean/PQSBImprove/Curve/DisclosureBounds.lean": "680103911bf086fadc6685885b6cedec28b6fad7d279602ff83928cd66cb52b3",
+    "lean/PQSBImprove/Curve/Fibers.lean": "3c646f12fb3d85222e287555f1b5141b703b9063e1fac2d0638106ccaae860ae",
+    "lean/PQSBImprove/Curve/Field.lean": "ba355cf31f0d031f41fad4aa17044d0cef9d5c686be960ce778b575867c08bb6",
+    "lean/PQSBImprove/Curve/GeneratorOrder.lean": "5e7869529dc93ea82d7ff3a6d5f8e2987fc3feb21b0435befebf6125dec28db8",
+    "lean/PQSBImprove/Curve/Point.lean": "f6c07049d1c137777788204d5f88229dad62b8e49ff4f891a4fb1076a7d27539",
+    "lean/PQSBImprove/Curve/Soundness.lean": "fd38f1c2aa90815e075ef8d5e7da64edd8811d797fc80330c6f0fd10e07a7c80",
+    "lean/PQSBImprove/Curve/WordCounting.lean": "3732f4e0f5c76d819fdad977a97a575165d8adb5426a36a5fc5bb442a77da28d",
+    "lean/PQSBImprove/ECDSA/Primality.lean": "5f9b2c070efac4b0bbeaae9acff4dcd51ce7f6284bcf945b5990da96bc094314",
+    "lean/PQSBImprove/ECDSA/Scalars.lean": "01b4227baabe5140e42cb4458e81ffd9cfbb3e8af565ed196ba8c5d612962510",
+    "lean/PQSBImprove/ECDSA/TransactionVerifier.lean": "0829d04348600e44a1f837c6d7b92821043d739c7ff1689f24ef759ef2e4547d",
+    "lean/PQSBImprove/ECDSA/Verify.lean": "fae150c04c1b016558ddda66a95fbb4743df596553eac6e838f9c7a4c435c535",
+    "lean/PQSBImprove/Encoding/BigEndian.lean": "8b198cb6a20febcba33c75825fe1497b97aa5b015021aa7610b5b21199bdaf02",
+    "lean/PQSBImprove/Encoding/DER.lean": "b148ac404a0b6e8217a7c94f97424620bb606f35e16950994c85ffd7aeb787d7",
+    "lean/PQSBImprove/Encoding/ParsedCrypto.lean": "9143c2d17e240d7437a76cb20687440b0d518a8151ff8a2a6629b2706075cd43",
+    "lean/PQSBImprove/Encoding/PublicKey.lean": "720e865eb9fb9595d107338f4abda3c76072dc156092b39de238e614258c8298",
+    "lean/PQSBImprove/Generator/ArrangementCertificate.lean": "fb45bba1eb64a9b61032f575a7fd988335af459b63c60c6656154812415de8b3",
+    "lean/PQSBImprove/Generator/ArrangementSearch.lean": "471d331e3cfc54f9a0c81008e513bd28fce67e6106a30700ab9dfa718e0653fc",
+    "lean/PQSBImprove/Generator/KeyMaterial.lean": "80bf47ba07289150b1ed948cc01f75d0025ad00df2eab3bf871721b6c471e92c",
+    "lean/PQSBImprove/Generator/ReferenceKeys.lean": "7c7078bfaa21e439639320048cdfef3c61f3ddf39dfba4fad15e317679275ccb",
+    "lean/PQSBImprove/Generator/Refinement.lean": "a6f40b44739f16affd5c2d6c74793839d0c5e4da737fc1995e2d19d42a2da2e5",
+    "lean/PQSBImprove/Generator/Source.lean": "a56256fae70816d850414d907e82b6feaa2d8990fc20a05528ee0f26a9f5c920",
+    "lean/PQSBImprove/Hash/Algorithms.lean": "c347649ed31f19d04d83ed6289e42ea175191f08cf5e5cca8a3bc2a4177a41b3",
+    "lean/PQSBImprove/Hash/Common.lean": "5e60d540774c59eb77aef0da50e30b72bcc9ed16f12398752d13a095576e88a8",
+    "lean/PQSBImprove/Hash/RIPEMD160.lean": "2cb15ab9d708bd931fcc3181b50b4553fd6c6f4af9fc6a8966f4de68cdc5a65f",
+    "lean/PQSBImprove/Hash/SHA256.lean": "d153c6b8f9060d4c1e09229b83482a4c8582b42bfd07e94d8150eb1c3edd523c",
+    "lean/PQSBImprove/Hash/TransactionDomains.lean": "e5dbb8f4f8052b0b161aa3c8d83d4cfef025dfd09dad0314cbea2e95fa6d384b",
+    "lean/PQSBImprove/PrefixCertificate.lean": "fdeeca4b3a1f76230ade23306788909c676c8dfc6daaa43a778692ee5bc1172d",
+    "lean/PQSBImprove/ScriptNum.lean": "cde68c5e73f95e9af286df5834a3bc83da604c3b16ac6ef9e6bbbb0d99a7c3ba",
+    "lean/PQSBImprove/Security/FixedQueries.lean": "0830fd18d78854f0f24a43b527ddeb5c4251abb9172c69be5d5957aeec99770d",
+    "lean/PQSBImprove/Security/GeneratedChain.lean": "4855be71512c2a7dbd5a8a8b4692a2c7fcc8a0715e702a14b67f9128dc3ae244",
+    "lean/PQSBImprove/Security/HashChain.lean": "bf55f456b687248d08b03b544b9374f915108db2f59bdcb78d0c87d81798b13d",
+    "lean/PQSBImprove/Security/HeterogeneousBounds.lean": "ea07df72552ac0bb2e34489ed3d64bded20e7e91dedd63ad08ca61c638ccd73c",
+    "lean/PQSBImprove/Security/KeySampling.lean": "150f1680c2f6b1998f57e2794a66f1f4856963f8cc1a59d0d8f9023cdaf3217c",
+    "lean/PQSBImprove/Security/Payload.lean": "0a25e25a981675c37deee073ad4e91318ae7d3c330c49aac7b0fb7e36811c8c4",
+    "lean/PQSBImprove/Security/Release.lean": "d3e77696834b0fdc9a83e15823f57d06025f4a7301b011141da602dde7681f0c",
+    "lean/PQSBImprove/Security/TypedHashChain.lean": "868bf5dea378f630df7e6266fbfb56011c0b8be1a2b5d26fd952f47d97294deb",
+    "lean/PQSBImprove/Segwit/ArrangementBridge.lean": "a5c34119fe5802ba77f9d30a9123ce7d69d35afbc7a043e27785ce80af61c332",
+    "lean/PQSBImprove/Segwit/Binding.lean": "e30951716b7ab1ed3d2af99b1871dba9f795c179944fe0d984e06fc9bf91426a",
+    "lean/PQSBImprove/Segwit/Construction.lean": "1eeb5fe0aa58a6061a9c2059911e6b8ba40d77717d900076efa3148480b046cb",
+    "lean/PQSBImprove/Segwit/CountingBridge.lean": "51b7c108076a2979d0d5f032861d24d184e1fa3c9013ff1bf82113bdd6fae218",
+    "lean/PQSBImprove/Segwit/CurveSoundness.lean": "bf0ed099f2ff691f03a2bca20fd343a152757a1746cad843ef91ece25bdf9376",
+    "lean/PQSBImprove/Segwit/Disclosure.lean": "815b07aeff0186e63315a484f21fe89388cb895b00d808e4e4549e02de29e13b",
+    "lean/PQSBImprove/Segwit/ECDSASoundness.lean": "fa116bf2a5b7427417774019c1fa0663dbc6e6dc0dae76de5862b7fecb2a8dbe",
+    "lean/PQSBImprove/Segwit/Encoding.lean": "0365384477e55289ac6ea1a665f278e968989705fc4c46c4706a471acf062ca9",
+    "lean/PQSBImprove/Segwit/Gates.lean": "fbcf52590370fd5ec2398cedcd893c37c8f5c6d1aafeb9b2e0a09a9cd4bfd03f",
+    "lean/PQSBImprove/Segwit/Interpreter.lean": "e3e3f53cc69d54a7a1fdc569967a63f7e7f4ae01d12977b8839d39da6667ebb3",
+    "lean/PQSBImprove/Segwit/Knowledge.lean": "0e1a9336a123a6fa10376a6447073791d7c8b5ac402d99af1197637cf47b3a03",
+    "lean/PQSBImprove/Segwit/OpeningProvenance.lean": "b70c34d046a46093bb653a9cd8e6f9272adf6973196da13b6f3a0fda3c823450",
+    "lean/PQSBImprove/Segwit/ParsedSoundness.lean": "1ad6f4eb7d188ac5618d47dca445d8d106a9df380359807b2652523ba35f358e",
+    "lean/PQSBImprove/Segwit/Resources.lean": "43bddd9ab76f84656b9482bcbddbb966c2818cce3a6388d3fd7a87cb3485f497",
+    "lean/PQSBImprove/Segwit/Soundness.lean": "f0b59c77545fbe4808f658c51e53d724cc9304f6a11ebcb42f445ef5690e74be",
+    "lean/PQSBImprove/Segwit/SpendTail.lean": "0c79034a579a48435c94f5a9f2e40f647038419c8267ec54e6dbaef5f6aefff7",
+    "lean/PQSBImprove/Segwit/TagProvenance.lean": "61ef4c0968d33e7edd42877eded3429b37ded802d81f6ac3f95281e22a3b4493",
+    "lean/PQSBImprove/Selection/ModelBridge.lean": "7d7ade5c6a8a5e949d8db8eca4b0793daeeaeadddf8fc18729b9b4c874dffe83",
+    "lean/PQSBImprove/Selection/Opcodes.lean": "fc3ca37de2a31f152bae32c26839bde472671f39476ddac499ad8a9447e226b1",
+    "lean/PQSBImprove/Selection/OpeningBinding.lean": "5974f9d1b184dc9db6c93e01dcd597c1de7685fc832ca427a71ecb4bba302dd4",
+    "lean/PQSBImprove/Selection/PoolIsolation.lean": "ef5d664760d23380fd4e09ba138472ec6cab7aeac64a0fdd0257795497eb2ac5",
+    "lean/PQSBImprove/Selection/ProgramBridge.lean": "eee5ebcb9a74a501b42bd480eab5e887b627845e119e9e9750f87f8702492ba8",
+    "lean/PQSBImprove/Selection/ScriptSemantics.lean": "85b113172f7519480f9cb1e4d8e1833caef2d5d76843a9dd949196cfd25cfce3",
+    "lean/PQSBImprove/Selection/SourceCertificate.lean": "8251e689c9151d10c2fc1e042784ac6677a91f79defeee2de6d4a70587b796b3",
+    "lean/PQSBImprove/Selection/TraceBridge.lean": "8efbcd9ff8a29818aebe84ed5e066b89109b4273d49ea9a5e205e96c3f7847ae",
+    "lean/PQSBImprove/Selection/VerifiedSelection.lean": "27865e6003d4806592e7217094c551271ab15611aca1ad825b9259f13708aadf",
+    "lean/PQSBImprove/Selection/WitnessProjection.lean": "73a18be78c468ac32a0f482998939e1216700eaaaad1a66a883a01e7561d50da",
+    "lean/PQSBImprove/Selection/WitnessTrace.lean": "4bc12daa1f450f00d3c250e63a65e0c5a268afb83796b248674cc2dd50b375ce",
+    "lean/PQSBImprove/Sighash/BIP143.lean": "8ebef28235e4ccfa829e74e5b545d13158b39f12f16a1da1714f2ac928d6da08",
+    "lean/PQSBImprove/Sighash/Bounds.lean": "7ce6a911148bbaff62cd540a33804abc9c454f01788f7b9fd431b4df5fa28bfd",
+    "lean/PQSBImprove/Sighash/Separation.lean": "3e34f3d24efe5d0b7aab6097515722a7b3652ecf4109bb91af71746ef68775fb",
+    "lean/PQSBImprove/Sighash/Serialization.lean": "c111f8faead7d13f397953618461ae7ae1ce7267e718ae5dce293813969662ec",
+    "lean/PQSBImprove/Transaction/Context.lean": "190817a186d48708177e3e23ba08983def857047848390297d74b7c13b97924e",
+    "lean/PQSBImprove/Transaction/CountingSoundness.lean": "b4ad023876df70dd3c146c0ec27dd7c8e9cfce861a018a3dcde26aff6ff052bf",
+    "lean/PQSBImprove/Transaction/Decode.lean": "9c6354aa5626673d5fe69d6f113a0ce4eddb18fe0426ccc8d818b064a302a883",
+    "lean/PQSBImprove/Transaction/Generated.lean": "462401c077dd03637bdaed7f37ad2a65d65389d71129f26111de515491df5961",
+    "lean/PQSBImprove/Transaction/GeneratedKeySoundness.lean": "bcb65a62a1fa36a87bb0a8cb093d9e876c86306449675056beab44827c74485d",
+    "lean/PQSBImprove/Transaction/KnowledgeSoundness.lean": "faf344440e44174ef70277b9730cf4b6721790253b09d5baef3ee5603352e91d",
+    "lean/PQSBImprove/Transaction/QueryBridge.lean": "8f0114f439cdd9deef521a22770792258e0148c635276eec1ce3e594b09a5f25",
+    "lean/PQSBImprove/Transaction/QuerySoundness.lean": "33ffce6de1b9500acaef3d412d4dca26d57d7fc128d36bb8e9847c4872e3cc2c",
+    "lean/PQSBImprove/Transaction/Reader.lean": "639c9c4d7b9ab782fcd184d2e37aeff2e87c66a3588c20b26df04fd121dbb6a0",
+    "lean/PQSBImprove/Transaction/ReleasedSoundness.lean": "fa23cb1b0ca29af1ea2f3939336728c83ca2039d620ac5a9be1aca10169304f4",
+    "lean/PQSBImprove/Transaction/Serialization.lean": "7c970ab7e2f3d106b578cc266e365f08364e48983c90922b8fbe8ab8adeab9d8",
+    "lean/PQSBImprove/Transaction/Soundness.lean": "a5cb887896b4ca1c3b0a09617c129041695cb52d3d8e90c827d0b22a6bc0fd49",
+    "lean/PQSBImprove/Transaction/Spend.lean": "a014c09eeab3ba7ff101cccd74bea83844bd6268a79cdaa95764896598b9e83c",
+    "lean/PQSBImprove/Transaction/UpstreamSoundness.lean": "7cc8125436ede523c0e127b9ca21fb817ac8fee681e6d9ed3eedaf223c74b5b4",
+    "lean/PQSBImprove/Transaction/Witness.lean": "11fbab786c53535897998a14879d68a1e0d291b951f121e30b90a65f4eb6149d"
+  },
+  "new_proof_modules": [
+    "lean/PQSBImprove/Generator/KeyMaterial.lean",
+    "lean/PQSBImprove/Generator/ReferenceKeys.lean",
+    "lean/PQSBImprove/Generator/ArrangementCertificate.lean",
+    "lean/PQSBImprove/Generator/ArrangementSearch.lean",
+    "lean/PQSBImprove/Security/TypedHashChain.lean",
+    "lean/PQSBImprove/Security/KeySampling.lean",
+    "lean/PQSBImprove/Security/HeterogeneousBounds.lean",
+    "lean/PQSBImprove/Security/GeneratedChain.lean",
+    "lean/PQSBImprove/Transaction/QueryBridge.lean",
+    "lean/PQSBImprove/Transaction/QuerySoundness.lean",
+    "lean/PQSBImprove/Transaction/GeneratedKeySoundness.lean"
+  ],
+  "validation_sources_sha256": {
+    "tests/key_material.py": "a4ce590891d38118b8e393e1166c90d55834c3cfe1124ee74f5ba0923a031dfd",
+    "tests/arrangement_search.py": "e006f81c9903ea325d1488268c06e48dd5f2fe464f3a2f6e04f73eda343c6315",
+    "lean/PQSBImprove.lean": "0adbd5065663c336ff9ad9ea54262a22274a43c15e111e164e48441fc87f1952",
+    "lean/lakefile.toml": "c4f824271ff24d292bc1f1b0c9a27be33ab077638e76ebf00d094a199a7f61af",
+    "lean/lake-manifest.json": "11871ccf9d50ad072678d32e6e143364ac57bdf6e6c256e6d6d264f159571356"
+  },
+  "historical_records": [
+    "verification/p0.json",
+    "verification/p1.json",
+    "verification/p2.json",
+    "verification/p3.json",
+    "verification/p4.json",
+    "verification/p5.json",
+    "verification/p6.json",
+    "verification/p7.json",
+    "verification/p8.json"
+  ]
+}

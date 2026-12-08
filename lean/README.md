@@ -651,7 +651,9 @@ The production signer's source exposes additional concrete obligations:
 - The four covered levels use an arrangement cap of one. `assign` checks the
   first plan's arrangement count and `witness` checks it again. This cap does
   not bound nonce-search retries. Proving the source enumerator and first-found
-  selection law is required before using multiplicity one for all honest releases.
+  selection law is required for complete signer simulation. P9 below proves the
+  source-shaped capped enumerator sound, making multiplicity one available when
+  that check passes on an actual accepted release.
 - The ordinary signature uses deterministic RFC6979/HMAC nonce generation.
   Its source behavior and the complete signing distribution are additional
   inputs to `Simulatable`; finite signing fixtures do not discharge them.
@@ -661,6 +663,100 @@ external symbolic-source checks, and the still-open composition obligations.
 Its complete imported extension audit covers 1,429 theorem constants, with only
 the three standard axioms. All 12 new proof modules pass individual kernel replays.
 The two pinned upstream packages remain unmodified.
+
+## Generated keys and heterogeneous security
+
+P9 removes arbitrary reference-opening inputs from the new top theorem.
+`Generator.KeyMaterial` follows the source formulas for `L`, `lo`, `hi`, `width`
+and `spread`, and proves range, low-S constraints, distinct cells, and both
+circular gaps exceeding `2L` for every distinct pair of the 226 signed scalars.
+The exact spread satisfies `2^244 <= spread < 2^245`; no sampled scalar is modeled
+as an unrestricted uniform 256-bit value.
+
+`Generator.ReferenceKeys` proves fixed-width big-endian recovery and strict DER
+parser/encoder roundtrip. Each generated opening has the actual special r,
+in-range s and SIGHASH_ALL byte, with length 60. Its SHA256 tag has length 32
+and its commitment length 20. Parser determinism and scalar injectivity prove
+that all 113 opening byte strings are distinct. This rules out the P8
+`SelectedDuplicateSecret` branch for these keys without any hash assumption.
+
+`Transaction.QueryBridge` defines the concrete 2,304-entry table before scalar
+reduction and proves that its canonical coordinates are the actual ECV messages.
+Changing the unused ALL slot of each alternative table does not change the
+relaxed predicate. Thus actual prior-count membership is exactly membership of
+the concrete table in the event bounded by `Security.FixedQueries`.
+`QuerySoundness` preserves every P8 raw-byte/trace/release/collision fact while
+adding this identification. `GeneratedKeySoundness.generated_key_spend_sound`
+instantiates it with the generated reference keys and eliminates duplicate secrets.
+The ordinary public key remains a byte input checked by the concrete verifier;
+the ordinary signing algorithm is not proved simulated by this result.
+
+`Generator.ArrangementSearch` models the source's recursive `found` counter,
+pool removal, saved tag ranks, witness-number updates, and early C/B/A checks.
+The generic cutoff theorem gives `min(cap+1, found+leafCount)`. Every upstream
+accepted arrangement reaches a distinct leaf label; duplicate candidate-list
+entries may increase the count but cannot hide an arrangement. Therefore a
+returned count at most `cap` bounds `tagArrangementCount` by `cap`. For the actual
+accepted 8/3 release, passing cap one proves count exactly one. The proof does
+not assume that every counted leaf is valid or that Python execution is verified;
+coverage of every valid arrangement is enough for this sound upper bound.
+
+`Transaction.sourcePayloadCap_priorCount` connects that executable source-shaped
+cap to the prior-count expression on the payload's own selected indices.
+`sourcePayloadCap_query_bound` yields the ideal query bound with multiplicity one.
+The separate `Generator.ArrangementCertificate` wraps upstream's already-proved
+exhaustive search and certifies the same property. Its kernel examples accept the
+existing one-arrangement vector and reject an existing two-arrangement vector.
+These are explicit release-side checks; raw spending acceptance alone does not
+assert cap one. The integer certificates give conditional fixed-query bounds
+`< 2^-63/71/79/87 + 2^-123` at the four covered limits, respectively. They are
+not newly established adaptive or quantum security levels.
+
+`Security.TypedHashChain` retains exact byte lengths in a finite item type,
+separate 256-bit and 160-bit output types, and algorithm-specific uniform response
+samplers. RIPEMD queries include malformed tag lengths; accepted non-32-byte
+tags produce explicit RIPEMD collisions against reference tags. The deterministic
+embedding agrees with literal upstream commitment and opening verification.
+A support argument proves that no faithful lifted-table distribution equals the
+upstream homogeneous uniform-table experiment; direct theorem substitution would
+be invalid.
+
+`Security.KeySampling` constructs the ideal secret sampler from an arbitrary
+cell-permutation distribution followed by fresh independent uniform offsets.
+It proves the literal upstream `GuessBound` at `1/spread` even conditioned on
+all other exact secret bytes. This is stronger than an unconditional point bound.
+Every supported vector is a generated reference vector, so duplicate-secret
+probability is exactly zero. No uniformity assumption on the permutation is
+needed. Python RNG behavior and conditioning on successful setup remain separate.
+
+`Security.HeterogeneousBounds` bounds honest-chain collision probability using
+separate birthday terms `choose(N,2) * (2^-256 + 2^-160)`, for fixed distinct
+secrets. It connects this property to literal upstream `ChainDistinct` under the
+faithful embedding and handles independent secret sampling. Its adaptive fresh
+query lemma charges `N/2^256` for SHA queries and `N/2^160` for RIPEMD queries
+against fixed targets. Secret-derived targets require the additional conditioning
+and resampling reduction; this lemma is not itself the full forgery bound.
+`Security.GeneratedChain` composes the distinct generated-key sampler with the
+heterogeneous tables, removes the duplicate-secret term exactly, and bounds the
+unconditional duplicate-commitment setup-abort event. It does not condition away
+setup failures or claim security for repeated key-generation attempts.
+
+The typed oracle domain in these modules contains byte strings of at most 520
+bytes, covering every Script-consumed item. A general adversary may make longer
+oracle queries. Extending the game or reducing those outside-domain queries is
+an explicit obligation. Concrete hash outputs are not proved random, and the
+independent ideal tables do not silently replace concrete SHA256/RIPEMD160.
+
+Finite source validation includes 64 controlled-entropy generation batches
+(7,232 source scalars), 665 distinct cell/offset comparisons, 666 Lean requests,
+and four original Python setup checks, all with zero mismatches. The tests call
+the pinned source in place and compare its DER output with the Lean encoder.
+They do not prove the entropy source or setup-conditioning law. Arrangement
+validation compares 52 candidate-list fixtures at four caps against extracted
+original Python: all 208 comparisons pass. The complete imported P9 audit covers
+1,665 theorem constants with only the standard axioms; all 11 new proof modules
+pass individual kernel replays. The [P9 record](../verification/p9.json) separates
+these checks from the proofs and preserves every earlier milestone record.
 
 ## What was missing upstream and what is now proved
 
@@ -699,13 +795,13 @@ no unexpected logical axioms were used; it does not remove any of these premises
 | T3 | Key length, [PublicKey.lean](PQSBImprove/Encoding/PublicKey.lean), and [DecodeProofs.lean](PQSBImprove/Curve/DecodeProofs.lean) | P4 proves 33/65-byte envelope length. P6 proves exact in-range coordinate interpretation, compressed/full/hybrid decoder soundness and completeness, and nonzero curve-point construction. Universal correspondence to Core's C parser remains open; direct native-parser differential tests are finite evidence. |
 | T4 | Commitment loading and original occurrence indices | Loading is proved for arbitrary typed pools. P7 lifts the same depth transcript to unique `Fin 113` labels and authenticates openings/tags against their selected reference occurrences or exhibits collisions. Repeated commitment values are allowed. Only the older entry-model corollary needs value uniqueness. Python-generator correspondence remains T6. |
 | T5 | [Raw transaction soundness](PQSBImprove/Transaction/CountingSoundness.lean) and [resource bounds](PQSBImprove/Segwit/Resources.lean) | P7 composes canonical raw parsing, outpoint/amount/witness association, native P2WSH binding, concrete hashes/curve, all 33 ECV facts and indexed counting. Script, opcode, stack and element limits are proved for the fixed construction. Universal Core acceptance to reference execution is unproved, including flags and optimized native cryptography. Unsupported reference opcodes fail. Honest-signing completeness is separate. |
-| T6 | [Source generator](PQSBImprove/Generator/Refinement.lean) and [extracted templates](../tests/source_generator.py) | P8 proves arbitrary-payload equality of the independent source-shaped Lean generator and the verified full script. The 304 extracted symbolic templates, 256 numeric checks and 24 concrete scripts have zero mismatches. Python extraction/runtime/compiler correspondence and universal Core refinement remain open. No upstream source is copied or modified. |
-| T7 | Concrete counting and abstract security composition | Concrete curve/counting premises are closed. P8 adds literal upstream HashChain payload/derivability/release connections and exact finite fixed-query probability identities. Heterogeneous hash ranges, adaptive queries, shared-oracle component hashes, actual signer distribution, `ForgerBound`, `Simulatable` and the composed bound remain open. |
+| T6 | [Source generator](PQSBImprove/Generator/Refinement.lean), [key model](PQSBImprove/Generator/ReferenceKeys.lean), and [capped search](PQSBImprove/Generator/ArrangementSearch.lean) | P8 proves arbitrary-payload script refinement. P9 proves actual scalar-formula/DER properties and source-shaped arrangement-cap soundness, with pinned-source differential evidence. Python extraction/runtime/compiler correspondence and universal Core refinement remain open. No upstream source is copied or modified. |
+| T7 | Concrete counting and abstract security composition | Curve/counting premises, literal payload/derivability/release connections, concrete-table event identification and source-shaped cap-one count are proved. P9 adds ideal conditional key guessing, faithful heterogeneous hash interfaces, honest-chain collision and fixed-target fresh-query bounds. Full nonderivable-event reduction, adaptive queries, shared-oracle component hashes, actual signer distribution, `ForgerBound`, `Simulatable` and composed unforgeability remain open. |
 | T8 | Lean 4.36.0, imported environments, audits, and module replays | Trust remains in the kernel and its standard axioms `propext`, `Classical.choice`, and `Quot.sound`, along with the toolchain/artifacts used to check them. Individual `leanchecker` replays use imported environments; they are not a second independent kernel implementation or a fresh replay of every dependency. A Git pin fixes provenance, not correctness. |
-| T9 | Positional authentication and [value knowledge](PQSBImprove/Segwit/Knowledge.lean) | Each actual opening/tag is authenticated to its selected occurrence or exposes a hash collision. P8 proves upstream derivability yields indexed knowledge or explicit duplicate-reference/SHA256-collision exceptions. The reduction does not assume prior index knowledge, global injectivity or a security probability for those exceptions. |
+| T9 | Positional authentication and [generated keys](PQSBImprove/Generator/ReferenceKeys.lean) | The same actual values authenticate to selected occurrences or expose hash collisions. P8 proves the literal derivability-to-index reduction with explicit exceptions. P9 eliminates duplicate-secret exceptions for generated keys by scalar/DER injectivity. SHA256 collisions and nonderivable-event security probabilities remain separate. |
 | T10 | Concrete primes and group order in [Primality.lean](PQSBImprove/ECDSA/Primality.lean), [Field.lean](PQSBImprove/Curve/Field.lean), and [Cardinality.lean](PQSBImprove/Curve/Cardinality.lean) | Closed inside Lean: both coordinate/scalar primes, the generator order, whole curve-group cardinality, scalar module, and generator bijection are proved. No external primality, cofactor, order, or Hasse premise is used. Refinement of optimized native arithmetic remains T5/T6. |
 | T11 | UTXO snapshot and ledger state | Complete outpoint matching, first-match lookup, selected amount and witness association are proved. The supplied snapshot is not proved authentic, unique, unspent, or connected to a valid chain. Monetary, transaction-wide and block validity checks are not part of this local spending checker. |
-| T12 | Production key generation and signing search | Separated-cell offsets, permutation, setup-abort conditioning, deterministic sequence/locktime enumeration, first-found arrangement selection, cap-one filtering and ordinary RFC6979 signing must match the game. Upstream uniform nonce and homogeneous output sampling cannot be silently substituted. Quantum-query security and uncapped retries remain separate. |
+| T12 | Production key generation and signing search | P9 proves ideal `GuessBound` at `1/spread`, conditional on all other secret bytes, for any permutation distribution with independent uniform offsets. Source-shaped cap acceptance bounds the actual arrangement count. RNG/runtime correspondence, setup-abort conditioning, deterministic search/first-found distribution, ordinary RFC6979 signing and `Simulatable` remain open. The ≤520-byte ideal oracle domain still needs an outside-query reduction. Quantum queries and uncapped retries are separate. |
 
 The current deterministic claim is: **acceptance by the concrete raw-byte reference
 checker either exposes an explicit commitment/script hash collision or yields one
@@ -713,7 +809,9 @@ complete authenticated transcript satisfying upstream's concrete-curve counting
 predicate.** The transcript includes all 33 ECV facts, exact DER constraints,
 separator/hash-type messages, ordinary signature, and selected original indices.
 P8 additionally maps the same values to literal upstream verification and
-derivability, with explicit duplicate/collision exceptions and an honest release.
+derivability with an honest release. P9 constructs the actual reference keys,
+eliminates duplicate-secret cases, identifies the concrete query event and proves
+the source-shaped arrangement cap sound.
 This is not a theorem about arbitrary Core acceptance, full unforgeability, or
 quantum security.
 
@@ -749,9 +847,10 @@ Continue with these explicit obligations:
 
 1. Prove implementation correspondence for the exact generator, interpreter and
    cryptographic call paths, keeping source/ABI/compiler trust visible.
-2. Bound the remaining duplicate-secret, collision and nonderivable events in a
-   faithful heterogeneous hash-chain game. The value-to-index reduction and
-   actual honest release are proved; their probability assumptions are not.
+2. Complete the nonderivable-event and secret-dependent query reductions in the
+   faithful heterogeneous hash-chain game. Generated duplicates are impossible;
+   ideal honest-chain collisions and conditional secret guessing are now bounded.
+   The complete adaptive forgery reduction remains open.
 3. Instantiate `ForgerBound` and `Simulatable` with the actual transaction/hash
    queries, distributions and retry model, then compose the classical bound.
 
@@ -768,7 +867,8 @@ passed individual kernel replay; results are recorded in `verification/p6.json`.
 P7 has 1,166 audited theorem constants and 24 passing individual module replays;
 its failed namespace-batch tool run is recorded separately in `verification/p7.json`.
 P8 has 1,429 audited constants and 12 passing individual module replays; the
-namespace-wide checker batch is not used.
+namespace-wide checker batch is not used. P9 has 1,665 audited constants and
+11 passing individual module replays, including generated-key and cap refinements.
 All audited dependencies are limited to
 `propext`, `Classical.choice`, and `Quot.sound`. Individual `leanchecker` replays use
 the imported environments; they are not independent kernel implementations or
@@ -780,5 +880,6 @@ fresh replays of all dependencies. Historical milestone records remain in
 [`verification/p4.json`](../verification/p4.json), and
 [`verification/p5.json`](../verification/p5.json), and
 [`verification/p6.json`](../verification/p6.json), and
-[`verification/p7.json`](../verification/p7.json); this continuation is recorded in
-[`verification/p8.json`](../verification/p8.json).
+[`verification/p7.json`](../verification/p7.json), and
+[`verification/p8.json`](../verification/p8.json); this continuation is recorded in
+[`verification/p9.json`](../verification/p9.json).
