@@ -1,3 +1,4 @@
 /- Independent verification extensions to the pinned upstream PQSB formalizations. -/
-import PQSBImprove.Transaction.GeneratedKeySoundness
-import PQSBImprove.Security.GeneratedChain
+import PQSBImprove.Transaction.BlockSoundness
+import PQSBImprove.Security.ByteChainSecurity
+import PQSBImprove.Security.CandidateCompletion

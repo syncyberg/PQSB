@@ -271,6 +271,20 @@ fresh-query lemma. The full nonderivable-event reduction and adaptive signer
 composition are still being completed. See [the P9 scope](lean/README.md#generated-keys-and-heterogeneous-security)
 and [verification record](verification/p9.json).
 
+P10 closes the literal classical **base hash-chain** forgery reduction under
+faithful independent SHA256/RIPEMD160 ideal tables, including secret-dependent
+targets and unconditional ideal setup collisions. Exact outside-query simulation
+extends this bound to every finite byte-input length limit. It also proves
+adaptive mixed digest-query simulation on actual BIP143 byte images and a returned
+candidate bound without assuming the candidate was previously queried. The raw
+accepted-spend counting event is connected to the same block predicate.
+
+These are separate reductions: the real signer distribution, shared SHA256d and
+component-hash execution, adaptive prior disclosures, and native implementation
+correspondence still prevent a complete PQSB soundness/unforgeability claim.
+See [the P10 scope](lean/README.md#adaptive-byte-query-and-hash-chain-reductions)
+and [verification record](verification/p10.json).
+
 The [formalization overview](lean/README.md) states the exact proof boundary and
 remaining assumptions. These results improve proof coverage and model consistency;
 they do not constitute a complete PQSB security proof or a performance improvement.
@@ -323,8 +337,10 @@ relation, or from structural script soundness to complete PQSB security.
   disclosure sets and alternative-hash tables is not a forgery probability for
   adaptive transactions. P8 proves the value-to-index knowledge reduction with
   explicit duplicate-secret and SHA256-collision cases, and exact fixed-query
-  probability identities. The heterogeneous oracle, adaptive queries, actual signer
-  distribution, and classical versus quantum security remain distinct obligations.
+  probability identities. P10 proves a faithful heterogeneous base-game bound and adaptive digest-query
+  bounds for a fixed finite context family and prior disclosure sets. The shared
+  SHA256d/component-hash execution, actual signer distribution, adaptive disclosure
+  and classical versus quantum security remain distinct obligations.
 - **Verification tools:** Lean's kernel, its standard logical axioms, imported
   environments, and the external checking/build tools remain part of the trust
   boundary. An axiom audit does not discharge theorem hypotheses.
