@@ -1,3 +1,3 @@
-/- Independent P0 extensions to the pinned upstream PQSB formalization. -/
+/- Independent verification extensions to the pinned upstream PQSB formalization. -/
 module
-public import PQSBImprove.CommitmentLoading
+public import PQSBImprove.Segwit.Soundness

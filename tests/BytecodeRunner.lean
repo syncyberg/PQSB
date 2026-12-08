@@ -1,5 +1,5 @@
 /- Test-only runner. Its synthetic hash and signature functions are not cryptography. -/
-import PQSBImprove.Bytecode
+import PQSBImprove.Segwit.Soundness
 
 open PQSBImprove PQSBImprove.Selection PQSBImprove.Bytecode
 
@@ -26,6 +26,19 @@ def testCrypto : Crypto :=
   { hash := fun _ bytes => List.replicate 20 (bytes.headD 0)
     verify := fun _ pub => decide (pub.length = 33 ∨ pub.length = 65) }
 
+def readStack (input : String) : Except String Stack :=
+  if input = "-" then pure [] else (input.splitOn ",").mapM hexBytes
+
+/-- Test-only allowlist checks every call's context, signature, and public key. -/
+def contextualCrypto (input : String) : Except String Segwit.Crypto := do
+  let entries ← if input = "-" then pure [] else (input.splitOn ";").mapM fun entry => do
+    match entry.splitOn ":" with
+    | [context, signature, pub] => return (← hexBytes context, ← hexBytes signature, ← hexBytes pub)
+    | _ => throw "invalid verifier entry"
+  return { hash := testCrypto.hash
+           verify := fun context signature pub =>
+             decide ((context, signature, pub) ∈ entries ∧ (pub.length = 33 ∨ pub.length = 65)) }
+
 def handle (line : String) : Except String String := do
   match line.splitOn " " with
   | ["num", data] =>
@@ -36,10 +49,21 @@ def handle (line : String) : Except String String := do
     return bytesHex (ScriptNum.encode n)
   | ["exec", script, stack] =>
     let bytes ← hexBytes script
-    let items ← if stack = "-" then pure [] else (stack.splitOn ",").mapM hexBytes
+    let items ← readStack stack
     return match execute testCrypto bytes items with
       | none => "none"
       | some result => "some:" ++ String.intercalate "," (result.map bytesHex)
+  | ["fullencode", pool, limit, pub] =>
+    let some first := limit.toNat? | throw "invalid limit"
+    return bytesHex (Segwit.encode (Segwit.program (← readStack pool) (Segwit.limits first) (← hexBytes pub)))
+  | ["fullrun", script, stack, allowed] =>
+    let crypto ← contextualCrypto allowed
+    let bytes ← hexBytes script
+    let items ← readStack stack
+    return match Segwit.execute crypto bytes items with
+      | none => "none"
+      | some result =>
+        s!"{decide (result.stack = [[1]])}|{String.intercalate "," (result.stack.map bytesHex)}|{bytesHex result.context}"
   | _ => throw "invalid command"
 
 def main : IO Unit := do

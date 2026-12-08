@@ -1,4 +1,4 @@
-# PQSBImprove: concrete prefix refinement
+# PQSBImprove: complete-script structural refinement
 
 This package contains our selection proofs and concrete byte-execution extensions.
 It imports the original
@@ -83,7 +83,7 @@ The soundness-first continuation supplies five independent modules:
 | `PrefixCertificate.lean` | Generic encode/decode proof for template literals below 256, and parsing of all four certified prefixes |
 | `CommitmentLoading.lean` | Arbitrary typed commitment bytes load in the proved order and connect to the real selection trace |
 
-`PQSBImprove.Bytecode.loaded_prefix_refines` is the strongest new theorem. Given
+`PQSBImprove.Bytecode.loaded_prefix_refines` is the P1 theorem. Given
 `pool : Fin 113 → Fin 20 → UInt8`, an arbitrary witness, a supported limit, and
 successful execution of `lockPrefixBytes pool limit`, it returns an actual
 selection execution and the same eleven selected commitments in upstream
@@ -94,9 +94,9 @@ It has no caller-supplied number codec and no assumption about a preloaded stack
 The remaining cryptographic interfaces are explicit: `Crypto.hash` must always
 return twenty bytes, and `Crypto.verify = true` must imply a 33- or 65-byte key.
 Neither interface asserts that ECDSA or a concrete hash implementation is verified.
-The parser rejects unsupported instructions, including instructions needed after
-this prefix; it is not a complete Bitcoin interpreter. Resource/flag enforcement,
-CODESEPARATOR state, and transaction context are outside this executable subset.
+The P1 parser rejects instructions needed after this prefix. P2 below extends it
+to the full generated script. Neither interpreter implements all Bitcoin opcodes
+or consensus resource/flag checks.
 
 The proof is compositional: individual encoded operations decode correctly, then
 lists of operations, commitment pushes, and the fixed prefix are composed. All
@@ -108,6 +108,63 @@ numeric encoding and Bitcoin Core numeric cases. It also executes valid and
 mutated loaded prefixes using explicitly synthetic crypto. These tests are not
 proofs or cryptographic tests. One positive case intentionally omits the ordinary
 signature: the prefix still succeeds because the final CHECKSIG has not run.
+
+## Complete-script structural soundness
+
+[`PQSBImprove.Segwit.full_script_sound`](PQSBImprove/Segwit/Soundness.lean)
+starts from acceptance of the **entire** `fullBytes pool first pub` script, with
+an arbitrary witness. The commitment pool has type `Fin 113 → Fin 20 → UInt8`,
+the first limit is one of 55, 56, 57, 58, the other seven limits are 59, and the
+final public key fits a direct push of at most 75 bytes. Successful verification
+still requires the stated 33/65-byte key-length interface. No honest-witness
+layout, intermediate stack, successful prefix, or abstract soundness theorem is
+assumed.
+
+| Module in `PQSBImprove/Segwit/` | Responsibility |
+| --- | --- |
+| `Interpreter.lean` | Executable byte decoder, CODESEPARATOR state, CHECKSIG, and exact final-stack acceptance |
+| `Encoding.lean` | Generic parser certificate for encoded instructions, including exact separator suffixes |
+| `Gates.lean` | Four checks per gate, short-signature length, four-item consumption, and repetition |
+| `SpendTail.lean` | All gates followed by the ordinary signature and a single true stack item |
+| `Construction.lean` | Full fixed construction and decomposition of its execution |
+| `Soundness.lean` | Composition with the actual selection trace and upstream pool-model result |
+
+The result extracts eight frames `(B, opening, A, short)` from the same execution.
+Before gate `i` it proves `verify(before, opening, A)` and
+`verify(before, short, B)`; after that gate's separator it proves
+`verify(after, opening, B)` and `verify(after, short, A)`. Each short signature has
+the prescribed byte length. Each gate consumes exactly its four items, leaving
+the ordinary signature for the final CHECKSIG. Successful acceptance requires
+exactly `[[1]]`, so an absent ordinary signature or extra residual item cannot be
+accepted. The ordinary signature is verified with the suffix after the last
+separator, including the last two CHECKSIGVERIFY instructions and the public-key
+push/CHECKSIG.
+
+The initial context is the full encoded script. Every later context is the exact
+byte suffix after the last executed separator, including later separators.
+Pushed bytes such as `0xab` and `0xac` are data, not context changes or checks.
+`decode_full` proves this for all typed commitment values and permitted key bytes,
+not just the source fixtures. The signature hook receives these suffixes; it does
+not yet compute BIP143 digests or parse a signature's sighash byte.
+
+The theorem also returns the actual `Eval`/`Execution` selection trace, the guard
+at the same pre-gate stack, and the corresponding `tagPoolRunDepth` result.
+**It does not yet prove `es i = hash true (frames[i].opening)`.** Both are extracted
+from the same run, but the fixed-index preservation argument between selection
+and later gates is still missing. Treating that equality as an input premise
+would leave the desired protocol soundness unproved; P2 does not add such a premise.
+
+`python3 tests/segwit.py` compares 64 entire script fixtures with the pinned Python
+generator and exercises all four parameter levels. It denies each of the 33
+verifier calls in turn, mutates contexts and witness items, and checks separator
+bytes inside pushes. All 253 checks pass. The hash and context-sensitive verifier
+are synthetic; these tests establish non-vacuity and regression evidence, not
+ECDSA correctness, Core equivalence, or a security reduction.
+
+P2 removes the unproved full-script parsing, suffix tracking, gate repetition,
+and final-stack steps **inside our model**. It adds no cryptographic hypothesis
+beyond P1's hash/key-length interfaces, and no logical axiom. This reduces the
+semantic proof gap; it does not shrink Lean's kernel or verify external tooling.
 
 ## What was missing upstream and what is now proved
 
@@ -145,27 +202,30 @@ no unexpected logical axioms were used; it does not remove any of these premises
 | T2 | `hashSize` in [VerifiedSelection.lean](PQSBImprove/Selection/VerifiedSelection.lean) | Assumes each modeled hash returns twenty bytes. Identify the concrete hash operations and prove their length properties. Hash injectivity, collision resistance, and preimage resistance are not premises of this pool-isolation result. |
 | T3 | `SignatureSemantics.key_length` in [ScriptSemantics.lean](PQSBImprove/Selection/ScriptSemantics.lean) | Successful abstract verification is assumed to imply a 33- or 65-byte public key. Derive this implication from the concrete accepted key encodings. No actual DER parser, ECDSA verification, transaction digest, or sighash computation is defined by this interface. |
 | T4 | Commitment loading in [CommitmentLoading.lean](PQSBImprove/CommitmentLoading.lean) | `loaded_prefix_refines` derives the entry stack by executing pushes for arbitrary `Fin 113 → Fin 20 → UInt8` inputs. Pool size and item length follow from the typed construction; preloaded-stack layout is no longer a premise. Mapping actual generator inputs to this typed construction remains T6. Pool uniqueness is still required only for the entry-model corollary. |
-| T5 | Executable bytes to `Eval` in [BytecodeSoundness.lean](PQSBImprove/BytecodeSoundness.lean) and [PrefixCertificate.lean](PQSBImprove/PrefixCertificate.lean) | The Lean parser/interpreter-to-opcode implication is proved for the certified prefix. Core acceptance to this Lean execution is still open, including consensus flags, resource bounds, concrete crypto, and transaction context. Unsupported opcodes fail in this restricted interpreter. This is soundness, not a completeness or honest-signing theorem. |
-| T6 | Source and differential checks in [check_source.py](../scripts/p0/check_source.py) and [bytecode.py](../tests/bytecode.py) | Lean proves literal encoding/decoding and commitment loading; Python checks selected upstream generator fixtures and finite runtime cases. Python, fixture extraction, test runners, and the native verifier remain external evidence. Universal Python-generator correspondence is not proved. Synthetic crypto in prefix tests carries no cryptographic assurance. |
-| T7 | Upstream algebra and abstract security models | Future composition must connect complete Script/DER/sighash behavior to `ECV`, instantiate concrete curve facts and `ForgerBound`/`Simulatable`, and justify the base-scheme and random-oracle assumptions. Those security premises are not discharged by this structural prefix lemma. |
+| T5 | Executable bytes to `Eval` and [complete structural soundness](PQSBImprove/Segwit/Soundness.lean) | Proved inside Lean for the entire fixed construction, including separators, eight gates, and final stack. Core acceptance to Lean execution remains open, including consensus flags, resource limits, crypto, and transaction context. Unsupported opcodes fail. This is conditional soundness, not completeness or honest-signing correctness. |
+| T6 | [Source fixtures](../scripts/p0/check_source.py), [numeric tests](../tests/bytecode.py), and [full-script tests](../tests/segwit.py) | Lean proves generic encoding/decoding and loading. Python compares finite upstream fixtures, including 64 full scripts. Python, extraction, test runners, and the native verifier remain external evidence. Universal Python-generator correspondence is unproved. Synthetic crypto carries no cryptographic assurance. |
+| T7 | Upstream algebra and abstract security models | All verifier calls now have proved suffix contexts, but actual DER parsing, sighash modes, BIP143 transaction messages, and their connection to `ECV` remain open. Then instantiate concrete curve facts and `ForgerBound`/`Simulatable`, and justify the base-scheme and random-oracle assumptions. These are not discharged by structural soundness. |
 | T8 | Lean 4.36.0, imported environments, audits, and module replays | Trust remains in the kernel and its standard axioms `propext`, `Classical.choice`, and `Quot.sound`, along with the toolchain/artifacts used to check them. Individual `leanchecker` replays use imported environments; they are not a second independent kernel implementation or a fresh replay of every dependency. A Git pin fixes provenance, not correctness. |
+| T9 | Selection-to-gate binding in [full_script_sound](PQSBImprove/Segwit/Soundness.lean) | Both the selected commitments and gate frames come from the actual run. Their positional hash equality is not yet proved. Track fixed fetch/PICK indices through pool removals, retained numbers, tag removal, and cleanup; derive each `es i = hash true (frames[i].opening)`. Also retain the tag-input correspondence needed by later composition. This is an open proof obligation, not an assumed theorem premise. |
 
-The meaningful claim today is: **given the stated interfaces and an accepted
-execution of our concrete loaded-prefix bytes, the upstream pool model returns
-the same commitments selected in that execution.** It is not yet a claim about
-arbitrary real Bitcoin
-transaction acceptance, full unforgeability, or quantum security.
+The meaningful claim today is: **given the stated interfaces and acceptance of
+our complete fixed script, the pool model returns the same selected commitments,
+and all eight gate frames plus the ordinary signature satisfy the exact verifier
+calls and stack conditions.** The positional equality between those commitments
+and gate openings remains T9. This is not arbitrary real Bitcoin transaction
+acceptance, complete protocol soundness, full unforgeability, or quantum security.
 
 ## Explicit interfaces and remaining work
 
 Hash output lengths and public-key length implied by successful signature
 verification remain explicit semantic interfaces. The number codec is now concrete
-and its round trip is proved. This is not a verification of the Python compiler, Bitcoin Core's parser or cryptographic
-implementation, the rest of the ECDSA blocks, or the complete PQSB security game.
+and its round trip is proved. This is not a verification of the Python compiler,
+Bitcoin Core's parser or cryptographic implementation, or the complete PQSB security game.
 
-The next boundary is the full SegWit ECDSA block and its connection to `ECV`, including
-opening-to-position correspondence, DER parsing, BIP143/sighash behavior, and final
-stack conditions. Instantiating the abstract security game, matching the signer's
+The next boundary is opening-to-position correspondence, followed by DER parsing
+and BIP143/sighash behavior connected to `ECV`. Full gate control flow, suffix
+contexts, and final stack conditions are proved inside Lean. Instantiating the
+abstract security game, matching the signer's
 nonce distribution, quantum-query security, and other schedules remain separate work.
 The [upstream proof overview](https://github.com/EspressoSystems/PQSB/blob/3580b122962cca4089b92ae11cbd0ab1791682c5/pqsb-lean/README.md) documents its own
 baseline coverage and gaps.
@@ -185,10 +245,11 @@ construction must supply the same authenticated openings and positions, all requ
 final stack/ordinary-signature condition. An existential pool run alone does not meet
 that criterion. Prioritize these obligations in this order:
 
-1. Extract opening-to-position correspondence and all four checks in each ECDSA
-   block, retaining the exact execution transcript.
-2. Connect byte-level DER/key parsing and CODESEPARATOR/BIP143/sighash behavior to
-   upstream `ECV`; include all eight positions and the final CHECKSIG/clean-stack rule.
+1. Prove opening-to-position and tag-input correspondence from the retained
+   execution transcript, without assuming an honest witness layout.
+2. Connect byte-level DER/key parsing and the proved CODESEPARATOR suffixes to
+   BIP143/sighash messages and upstream `ECV`. Cover every accepted sighash mode
+   or derive its exclusion from actual checks; do not silently assume SIGHASH_ALL.
 3. Prove or explicitly delimit the Core-to-Lean and Python-generator correspondence.
 4. Instantiate the abstract security construction and compose its bounds for a
    fixed parameter set, stating cryptographic and distributional premises.
@@ -199,12 +260,14 @@ Quantum-query security and additional schedules need their own results.
 
 The baseline audits covered 825 PQSB theorem constants and 1,064 Introspection
 theorem constants. Generated auxiliary theorem declarations are included.
-The P0 extension had 170 audited theorem constants. The current extension is
-audited separately and has 285 audited theorem constants, including generated
-auxiliary declarations. Its result is recorded in `verification/p1.json`.
+The P0 extension had 170 audited theorem constants; P1 had 285. The current P2
+extension has 432 audited theorem constants, including generated auxiliary
+declarations. Its result is recorded in `verification/p2.json`.
 All audited dependencies are limited to
 `propext`, `Classical.choice`, and `Quot.sound`. Individual `leanchecker` replays use
 the imported environments; they are not independent kernel implementations or
 fresh replays of all dependencies. Historical P0 results remain in
-[`verification/p0.json`](../verification/p0.json); this continuation is recorded in
-[`verification/p1.json`](../verification/p1.json).
+[`verification/p0.json`](../verification/p0.json) and
+[`verification/p1.json`](../verification/p1.json); this continuation is recorded in
+[`verification/p2.json`](../verification/p2.json). All six P2 modules passed
+individual kernel replay.
