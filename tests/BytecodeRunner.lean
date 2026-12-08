@@ -1,5 +1,5 @@
 /- Test-only runner. Its synthetic hash and signature functions are not cryptography. -/
-import PQSBImprove.Segwit.Soundness
+import PQSBImprove.Segwit.Binding
 
 open PQSBImprove PQSBImprove.Selection PQSBImprove.Bytecode
 
@@ -39,6 +39,20 @@ def contextualCrypto (input : String) : Except String Segwit.Crypto := do
            verify := fun context signature pub =>
              decide ((context, signature, pub) ∈ entries ∧ (pub.length = 33 ∨ pub.length = 65)) }
 
+/-- Observe operands, but delegate every state transition to the proved interpreter. -/
+def executionTrace (crypto : Segwit.Crypto) : List Segwit.Token → Segwit.State → Option (List String × Segwit.State)
+  | [], state => some ([], state)
+  | op :: ops, state => do
+      let event := match op, state.stack with
+        | .base (.op (.hash mode)), opening :: selected :: _ =>
+            [s!"h:{mode}:{bytesHex opening}:{bytesHex selected}"]
+        | .base (.op .check), pub :: signature :: _ => [s!"v:{bytesHex signature}:{bytesHex pub}"]
+        | .check, pub :: signature :: _ => [s!"c:{bytesHex signature}:{bytesHex pub}"]
+        | _, _ => []
+      let next ← Segwit.exec crypto op state
+      let (events, final) ← executionTrace crypto ops next
+      return (event ++ events, final)
+
 def handle (line : String) : Except String String := do
   match line.splitOn " " with
   | ["num", data] =>
@@ -64,6 +78,13 @@ def handle (line : String) : Except String String := do
       | none => "none"
       | some result =>
         s!"{decide (result.stack = [[1]])}|{String.intercalate "," (result.stack.map bytesHex)}|{bytesHex result.context}"
+  | ["trace", script, stack, allowed] =>
+    let crypto ← contextualCrypto allowed
+    let bytes ← hexBytes script
+    let items ← readStack stack
+    return match (Segwit.decode bytes).bind (fun code => executionTrace crypto code ⟨items, bytes⟩) with
+      | none => "none"
+      | some (events, final) => s!"{decide (final.stack = [[1]])}|{String.intercalate ";" events}"
   | _ => throw "invalid command"
 
 def main : IO Unit := do
