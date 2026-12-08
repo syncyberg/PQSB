@@ -170,3 +170,14 @@ import PQSBImprove.Security.MinimalScanReceipts
 import PQSBImprove.Security.MinimalScanRestore
 import PQSBImprove.Security.RestoredComponents
 import PQSBImprove.Security.WitnessBaseReduction
+import PQSBImprove.Security.CausalErasure
+import PQSBImprove.Security.ErasedPostRead
+import PQSBImprove.Security.FreshCoordinateWindows
+import PQSBImprove.Security.MinimalScanAnnotations
+import PQSBImprove.Security.PatchedWitnessDecoder
+import PQSBImprove.Security.PublicOfferedWitness
+import PQSBImprove.Security.PublicWitnessPrograms
+import PQSBImprove.Security.ReleasedTagCollision
+import PQSBImprove.Security.RestoredAcceptedSpend
+import PQSBImprove.Security.RestoredGeneratedSource
+import PQSBImprove.Security.ScanAddressSeparation

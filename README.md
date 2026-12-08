@@ -495,6 +495,18 @@ addresses; neither is assumed away. See
 [the P23 scope](lean/README.md#fresh-releases-and-retained-physical-history)
 and [verification record](verification/p23.json).
 
+P24 implements the public offered continuation and its original base-game
+adapter with budget `Qpre+Qpost+34`. It handles forged 32-byte openings at
+programmed SHA addresses by an explicit alternate decoded payload; the
+remaining equal-tag branch yields an actual same-run SHA collision. Restored
+post acceptance now supplies the actual generated pool, trace, metadata and
+component receipts. Exact causal-erasure exceptions and a coordinate-level
+finite-window bound are proved separately. Their routing instantiation and
+the reverse public-program law still need composition, so complete protocol
+soundness remains open. See
+[the P24 scope](lean/README.md#public-offered-programs-and-causal-erasure)
+and [verification record](verification/p24.json).
+
 ## Upstream gaps and what P0 closes
 
 This comparison is against the pinned commit, not every version of upstream.
