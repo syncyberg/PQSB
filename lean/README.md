@@ -13,6 +13,8 @@ It does not redefine or copy that library. Upstream results remain in namespace
 schedule with upstream `PQSB.tagPoolRunDepth`; the checked-prefix theorem then
 uses this bridge. With `pool.Nodup`, upstream `PQSB.tagPoolRun_of_depth` also gives
 the entry-driven `PQSB.tagPoolRun` result. We preserve those upstream definitions.
+The encoding extension also imports `PQSB.DER`: our byte parser is connected to
+upstream's original `derLen` and `pairsD`, without copying or changing them.
 
 The independent upstream `introspection-lean` package supplies abstract security
 theorems. It is not imported by this extension, and no theorem here instantiates
@@ -169,7 +171,7 @@ semantic proof gap; it does not shrink Lean's kernel or verify external tooling.
 ## Opening and tag position binding
 
 [`PQSBImprove.Segwit.full_script_bound`](PQSBImprove/Segwit/Binding.lean)
-is the current strongest theorem. It retains all P2 conclusions and proves:
+is the P3 theorem. It retains all P2 conclusions and proves:
 
 - For each `i : Fin 8`, the opening in gate frame `i` is exactly the byte string
   at original witness index `5*i + 2`, and `hash true frame.opening = es i` for
@@ -215,6 +217,77 @@ allow the modified opening through the synthetic signature verifier, so rejectio
 must come from its commitment check. All checks pass. These remain finite,
 synthetic-crypto regression tests, not cryptographic validation or Core equivalence.
 
+## Parsed signatures and numeric length bounds
+
+[`PQSBImprove.Segwit.parsed_full_script_sound`](PQSBImprove/Segwit/ParsedSoundness.lean)
+is the P4 theorem. Its acceptance premise uses a new executable frontend around
+an abstract cryptographic backend. This is a specialization with concrete parsing,
+not a proof that arbitrary acceptance by the older verifier or Bitcoin Core
+implies acceptance by this frontend.
+
+| New module | Responsibility |
+| --- | --- |
+| `Encoding/BigEndian.lean` | Interpret nonnegative big-endian bytes and prove canonical payload length equals upstream `derLen`, including zero |
+| `Encoding/PublicKey.lean` | Parse compressed, uncompressed, and hybrid envelopes; prove round trip, coordinate widths, header/parity conditions, and 33/65-byte length |
+| `Encoding/DER.lean` | Parse strict DER signature structure with the final sighash byte; prove byte reconstruction, canonical payloads, and numeric length equality |
+| `Encoding/ParsedCrypto.lean` | Require both parsed scalars in `[1, n-1]`; derive hash/key-length interfaces and membership in upstream `pairsD` |
+| `Segwit/ParsedSoundness.lean` | Compose those results with all eight gates, the ordinary signature, actual selection trace, and P3 positional binding |
+
+`parseSignature` checks the 9–73-byte envelope, sequence/integer markers, exact
+lengths, nonnegative canonical integers, and exactly one trailing hash-type byte.
+Syntax alone allows zero and oversized scalars; `Backend.verifyBytes` additionally
+requires `0 < r,s < n`, with the concrete secp256k1 order. High S is not excluded.
+All 256 hash-type bytes are retained, without an SIGHASH_ALL or defined-hash-type
+premise. The parser rejects the empty signature; the adapter therefore returns
+false for it. Core's DER check has an empty-signature exception, which allows a
+deliberate failed CHECKSIG, not a successful signature. These syntax distinctions
+follow the [BIP66 encoding rules](https://bips.dev/66/).
+
+For each gate, `ParsedGate` identifies the same parsed opening, short signature,
+and two key envelopes in all four backend calls. Parsing is deterministic, so
+the two contexts cannot be associated with different parsed values for the same
+bytes. The proved equation is
+`derLen short.r + derLen short.s + 7 = limit`; scalar range checks then give
+`(short.r, short.s) ∈ PQSB.pairsD n limit`. This connects the actual script byte
+limit to upstream's numeric counting domain. It does not instantiate that
+domain's security bounds or claim the four calls satisfy `ECV`.
+
+`parsePublicKey` accepts headers 2/3 with 32-byte x, or 4/6/7 with 32-byte x and y.
+Hybrid headers 6/7 must match y's low bit. This is an **envelope parser**: it does
+not check field bounds, curve membership, or decompress a point. Those remain
+backend obligations. Supporting hybrid encodings matters for the tested consensus
+flags; this frontend intentionally does not impose compressed-only relay policy.
+The corresponding concrete checks are in
+[Core v26 point decoding](https://github.com/bitcoin/bitcoin/blob/v26.0/src/secp256k1/src/eckey_impl.h)
+and [public-key verification](https://github.com/bitcoin/bitcoin/blob/v26.0/src/pubkey.cpp).
+
+The backend hash returns `Fin 20 → UInt8`, and `List.ofFn` has proved length 20.
+Successful verification requires a parsed key, so its 33/65-byte length is proved.
+The top theorem therefore needs no external `hashSize` or `keyLength` proof
+arguments. The hash implementation is still arbitrary, and the backend verifier
+still receives a script suffix, parsed signature, and key envelope. Transaction
+serialization, every accepted sighash mode, point interpretation, and the ECDSA
+relation remain to be connected to upstream `ECV`. Exact suffixes are only one
+part of [BIP143's digest construction](https://bips.dev/143/).
+
+`python3 tests/encoding.py` adds 5,384 Lean checks: 2,716 DER cases compared with
+the pinned Python parser, 2,376 key-envelope cases, four accepted full-script
+fixtures, and 288 rejected mutations. The last two groups use synthetic hashes
+and a context-sensitive signature allowlist, including intentionally invalid
+curve points; they establish model non-vacuity, not ECDSA correctness.
+Separately, 2,808 Core consensus checks cover 2,692 DER-oracle transactions and
+116 real ECDSA positive/negative fixtures. The oracle uses an invalid key followed
+by `CHECKSIG NOT` to isolate DER rejection, with the empty-signature exception
+tested explicitly. Real fixtures include compressed, uncompressed and hybrid
+keys, high S, invalid scalar ranges, and invalid points. All checks pass under
+`VERIFY_ALL_PRE_TAPROOT`, without relay-policy flags. The real signatures use
+SIGHASH_ALL; testing every hash-type byte for syntax does not verify its digest.
+These finite checks do not prove parser completeness or Core-to-Lean equivalence.
+
+All five new modules passed kernel replay; no new axioms, `sorry`, or
+`native_decide` were used. P4 reduces open semantic interfaces. It does not
+reduce Lean's kernel TCB or verify the remaining backend by typing it.
+
 ## What was missing upstream and what is now proved
 
 Upstream `MultiPins113.lean`, in its `StackLayout` introduction, explicitly leaves
@@ -248,12 +321,12 @@ no unexpected logical axioms were used; it does not remove any of these premises
 | ID | Boundary and evidence | Current status and closure obligation |
 | --- | --- | --- |
 | T1 | Concrete codec in [ScriptNum.lean](PQSBImprove/ScriptNum.lean) | Closed inside the Lean model: `decode_encode` holds for every integer; numeric reads enforce four bytes, negative zero is decoded as zero, and arithmetic may produce a five-byte result which a later numeric read rejects. `decodeOne_encoded` proves literal-push correspondence for the template range. Core C++ equivalence remains T5. |
-| T2 | `hashSize` in [VerifiedSelection.lean](PQSBImprove/Selection/VerifiedSelection.lean) | Assumes each modeled hash returns twenty bytes. Identify the concrete hash operations and prove their length properties. Hash injectivity, collision resistance, and preimage resistance are not premises of this pool-isolation result. |
-| T3 | `SignatureSemantics.key_length` in [ScriptSemantics.lean](PQSBImprove/Selection/ScriptSemantics.lean) | Successful abstract verification is assumed to imply a 33- or 65-byte public key. Derive this implication from the concrete accepted key encodings. No actual DER parser, ECDSA verification, transaction digest, or sighash computation is defined by this interface. |
+| T2 | `hashSize` and [ParsedCrypto.lean](PQSBImprove/Encoding/ParsedCrypto.lean) | P0–P3 require twenty-byte outputs explicitly. P4 derives that length from `Backend.hash : Bool → Bytes → Fin 20 → UInt8`. Concrete SHA/RIPEMD implementation correspondence remains open. No hash injectivity, collision resistance, or preimage resistance is assumed by the structural result. |
+| T3 | Key length and [PublicKey.lean](PQSBImprove/Encoding/PublicKey.lean) | Closed inside P4's parser-backed model: accepted envelope parsing implies 33/65-byte length, including hybrid parity checking. P0–P3 retain the abstract premise. Field bounds, decompression, curve membership, and concrete Core key-parser correspondence remain open; a parsed envelope is not yet a curve point. |
 | T4 | Commitment loading in [CommitmentLoading.lean](PQSBImprove/CommitmentLoading.lean) | `loaded_prefix_refines` derives the entry stack by executing pushes for arbitrary `Fin 113 → Fin 20 → UInt8` inputs. Pool size and item length follow from the typed construction; preloaded-stack layout is no longer a premise. Mapping actual generator inputs to this typed construction remains T6. Pool uniqueness is still required only for the entry-model corollary. |
 | T5 | Executable bytes to `Eval` and [complete structural soundness](PQSBImprove/Segwit/Soundness.lean) | Proved inside Lean for the entire fixed construction, including separators, eight gates, and final stack. Core acceptance to Lean execution remains open, including consensus flags, resource limits, crypto, and transaction context. Unsupported opcodes fail. This is conditional soundness, not completeness or honest-signing correctness. |
-| T6 | [Source fixtures](../scripts/p0/check_source.py), [numeric tests](../tests/bytecode.py), and [full-script tests](../tests/segwit.py) | Lean proves generic encoding/decoding and loading. Python compares finite upstream fixtures, including 64 full scripts. Python, extraction, test runners, and the native verifier remain external evidence. Universal Python-generator correspondence is unproved. Synthetic crypto carries no cryptographic assurance. |
-| T7 | Upstream algebra and abstract security models | All verifier calls now have proved suffix contexts, but actual DER parsing, sighash modes, BIP143 transaction messages, and their connection to `ECV` remain open. Then instantiate concrete curve facts and `ForgerBound`/`Simulatable`, and justify the base-scheme and random-oracle assumptions. These are not discharged by structural soundness. |
+| T6 | [Source fixtures](../scripts/p0/check_source.py), [full-script tests](../tests/segwit.py), and [encoding tests](../tests/encoding.py) | Lean proves generic encoding/decoding, loading, and DER/key structural properties. Finite fixtures compare Python/Lean bytes and Core behavior. Python, extraction, test runners, and the native verifier remain external evidence. Universal Python-generator and Core correspondence are unproved. Synthetic crypto carries no cryptographic assurance. |
+| T7 | Upstream algebra and abstract security models | P4 proves DER byte length equals upstream `derLen` and each short signature belongs to `pairsD`. All calls retain their exact suffix and parsed hash-type byte. Curve interpretation, all accepted sighash modes, BIP143 messages, and ECDSA-to-`ECV` remain open. Then instantiate concrete curve facts and `ForgerBound`/`Simulatable`, and justify the base-scheme, random-oracle, and signing-distribution assumptions. |
 | T8 | Lean 4.36.0, imported environments, audits, and module replays | Trust remains in the kernel and its standard axioms `propext`, `Classical.choice`, and `Quot.sound`, along with the toolchain/artifacts used to check them. Individual `leanchecker` replays use imported environments; they are not a second independent kernel implementation or a fresh replay of every dependency. A Git pin fixes provenance, not correctness. |
 | T9 | Selection-to-gate binding in [full_script_bound](PQSBImprove/Segwit/Binding.lean) | Closed inside Lean for the fixed construction: every gate opening is the same original witness byte string and hashes to its selected `es i`; each original tag input hashes to its selected `ts g`. The proof derives all pool hits, exact witness-suffix actions, and the 44-item length. No honest-layout, distinctness, or hash-injectivity premise is added. Concrete hashes and external implementation correspondence remain T2/T5/T6. |
 
@@ -261,19 +334,22 @@ The meaningful claim today is: **given the stated interfaces and acceptance of
 our complete fixed script, the pool model returns the same selected commitments,
 and all eight gate frames plus the ordinary signature satisfy the exact verifier
 calls and stack conditions, with each opening and tag input bound to its selected
-commitment.** This is not arbitrary real Bitcoin transaction
+commitment; in P4's frontend, parsed scalar ranges and upstream DER length bounds
+also follow.** This is not arbitrary real Bitcoin transaction
 acceptance, complete protocol soundness, full unforgeability, or quantum security.
 
 ## Explicit interfaces and remaining work
 
-Hash output lengths and public-key length implied by successful signature
-verification remain explicit semantic interfaces. The number codec is now concrete
-and its round trip is proved. This is not a verification of the Python compiler,
+P4 derives hash output width and successful-verification key length from its typed
+hash and concrete parsing frontend. The previous generic theorems retain those
+explicit premises. The number codec is concrete and its round trip is proved.
+This is not a verification of the Python compiler,
 Bitcoin Core's parser or cryptographic implementation, or the complete PQSB security game.
 
-The next boundary is concrete DER/key parsing and BIP143/sighash behavior
-connected to `ECV`. Opening/tag correspondence, full gate control flow, suffix
-contexts, and final stack conditions are proved inside Lean. Instantiating the
+The next boundary is curve-point interpretation and BIP143/sighash/ECDSA behavior
+connected to `ECV`. DER/key-envelope parsing, numeric DER length constraints,
+opening/tag correspondence, gate control flow, suffix contexts, and final stack
+conditions are proved inside the P4 Lean model. Instantiating the
 abstract security game, matching the signer's
 nonce distribution, quantum-query security, and other schedules remain separate work.
 The [upstream proof overview](https://github.com/EspressoSystems/PQSB/blob/3580b122962cca4089b92ae11cbd0ab1791682c5/pqsb-lean/README.md) documents its own
@@ -294,9 +370,9 @@ construction must supply the same authenticated openings and positions, all requ
 final stack/ordinary-signature condition. An existential pool run alone does not meet
 that criterion. Prioritize these obligations in this order:
 
-1. Define accepted DER/key encodings and derive their structural properties,
-   including the key-length implication currently assumed by the verifier interface.
-2. Connect those encodings and the proved CODESEPARATOR suffixes to
+1. Interpret parsed key coordinates as curve points and replace the remaining
+   backend verifier with an explicit ECDSA relation connected to upstream `ECV`.
+2. Connect the parsed sighash byte and proved CODESEPARATOR suffixes to
    BIP143/sighash messages and upstream `ECV`. Cover every accepted sighash mode
    or derive its exclusion from actual checks; do not silently assume SIGHASH_ALL.
 3. Prove or explicitly delimit the Core-to-Lean and Python-generator correspondence.
@@ -310,14 +386,15 @@ Quantum-query security and additional schedules need their own results.
 The baseline audits covered 825 PQSB theorem constants and 1,064 Introspection
 theorem constants. Generated auxiliary theorem declarations are included.
 The P0 extension had 170 audited theorem constants, P1 had 285, and P2 had 432.
-The current P3 extension has 511 audited theorem constants, including generated
-auxiliary declarations. Its result is recorded in `verification/p3.json`.
+P3 had 511 audited theorem constants. The current P4 extension has 572, including
+generated auxiliary declarations; its result is recorded in `verification/p4.json`.
 All audited dependencies are limited to
 `propext`, `Classical.choice`, and `Quot.sound`. Individual `leanchecker` replays use
 the imported environments; they are not independent kernel implementations or
 fresh replays of all dependencies. Historical milestone records remain in
 [`verification/p0.json`](../verification/p0.json),
 [`verification/p1.json`](../verification/p1.json), and
-[`verification/p2.json`](../verification/p2.json); this continuation is recorded in
-[`verification/p3.json`](../verification/p3.json). All four P3 modules passed
+[`verification/p2.json`](../verification/p2.json), and
+[`verification/p3.json`](../verification/p3.json); this continuation is recorded in
+[`verification/p4.json`](../verification/p4.json). All five P4 modules passed
 individual kernel replay.

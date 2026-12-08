@@ -1,5 +1,5 @@
 /- Test-only runner. Its synthetic hash and signature functions are not cryptography. -/
-import PQSBImprove.Segwit.Binding
+import PQSBImprove.Segwit.ParsedSoundness
 
 open PQSBImprove PQSBImprove.Selection PQSBImprove.Bytecode
 
@@ -39,6 +39,12 @@ def contextualCrypto (input : String) : Except String Segwit.Crypto := do
            verify := fun context signature pub =>
              decide ((context, signature, pub) ∈ entries ∧ (pub.length = 33 ∨ pub.length = 65)) }
 
+/-- Exercise the concrete frontend with the same test-only allowlist backend. -/
+def parsedBackend (input : String) : Except String Encoding.Backend := do
+  let crypto ← contextualCrypto input
+  return { hash := fun _ bytes _ => bytes.headD 0
+           verify := fun context signature key => crypto.verify context signature.bytes key.bytes }
+
 /-- Observe operands, but delegate every state transition to the proved interpreter. -/
 def executionTrace (crypto : Segwit.Crypto) : List Segwit.Token → Segwit.State → Option (List String × Segwit.State)
   | [], state => some ([], state)
@@ -53,8 +59,27 @@ def executionTrace (crypto : Segwit.Crypto) : List Segwit.Token → Segwit.State
       let (events, final) ← executionTrace crypto ops next
       return (event ++ events, final)
 
+def runScript (crypto : Segwit.Crypto) (script stack : String) : Except String String := do
+  let bytes ← hexBytes script
+  let items ← readStack stack
+  return match Segwit.execute crypto bytes items with
+    | none => "none"
+    | some result =>
+      s!"{decide (result.stack = [[1]])}|{String.intercalate "," (result.stack.map bytesHex)}|{bytesHex result.context}"
+
 def handle (line : String) : Except String String := do
   match line.splitOn " " with
+  | ["der", data] =>
+    let bytes ← hexBytes data
+    return match Encoding.parseSignature bytes with
+      | none => "none"
+      | some signature =>
+        s!"{signature.r}|{signature.s}|{signature.hashType.toNat}|{signature.rBytes.length}|{signature.sBytes.length}|{bytesHex signature.bytes}|{decide signature.InRange}"
+  | ["key", data] =>
+    let bytes ← hexBytes data
+    return match Encoding.parsePublicKey bytes with
+      | none => "none"
+      | some key => s!"{key.header.toNat}|{bytesHex key.x}|{key.y.map bytesHex |>.getD "-"}|{bytesHex key.bytes}"
   | ["num", data] =>
     let bytes ← hexBytes data
     return s!"{ScriptNum.decode bytes}|{bytesHex (ScriptNum.encode (ScriptNum.decode bytes))}|{(ScriptNum.read false bytes).isSome}|{(ScriptNum.read true bytes).isSome}"
@@ -70,14 +95,8 @@ def handle (line : String) : Except String String := do
   | ["fullencode", pool, limit, pub] =>
     let some first := limit.toNat? | throw "invalid limit"
     return bytesHex (Segwit.encode (Segwit.program (← readStack pool) (Segwit.limits first) (← hexBytes pub)))
-  | ["fullrun", script, stack, allowed] =>
-    let crypto ← contextualCrypto allowed
-    let bytes ← hexBytes script
-    let items ← readStack stack
-    return match Segwit.execute crypto bytes items with
-      | none => "none"
-      | some result =>
-        s!"{decide (result.stack = [[1]])}|{String.intercalate "," (result.stack.map bytesHex)}|{bytesHex result.context}"
+  | ["fullrun", script, stack, allowed] => runScript (← contextualCrypto allowed) script stack
+  | ["parsedrun", script, stack, allowed] => runScript (← parsedBackend allowed).crypto script stack
   | ["trace", script, stack, allowed] =>
     let crypto ← contextualCrypto allowed
     let bytes ← hexBytes script
