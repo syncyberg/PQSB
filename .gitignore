@@ -1,0 +1,42 @@
+# Private notes, raw local evidence, and machine-specific configuration.
+jcbase/
+artifacts/
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.p12
+*.pfx
+*.key
+id_rsa*
+id_ed25519*
+credentials.json
+*.credentials.json
+.DS_Store
+
+# Generated dependencies and build products.
+.lake/
+target/
+node_modules/
+__pycache__/
+*.pyc
+*.olean
+*.olean.*
+*.ilean
+*.ir
+*.ir.sig
+
+# Secrets of real locks, wherever a vault folder is put in this checkout: never commit them.
+# Each implementation's own .gitignore repeats these, for a copy of that folder alone.
+LOCK.json
+DEPOSIT.key.json
+*.lock.json
+lock*.json
+*.key.json
+key.json
+KEY.json
+.pqsb-*
+*.qsbjob
+*.jobs/
+*.signing.lock

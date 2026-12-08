@@ -1,0 +1,35 @@
+Every setting of the paper, built here with qsb2/legacy_four.py and qsb2/p2wsh.py, with the expected time at the
+rates measured on each machine [estimate].
+The times below use the rates of the builds before the solver optimisations; BENCHMARKS.md, "After the solver
+optimisations", gives the times at the optimised rates.
+Legacy columns: setting | D | t | K | scalar vectors | bytes | ops | expected trials | paper trials | forgery | paper time (RTX 4090) | times.
+Rates: RTX 5090 3.77e9 nonce and 516/505/502e6 subset tries a second at t = (4,4,4); 4.30e9 and 385/471/437e6 at (3,4,5).
+M3 Metal 33.67e6 and 11.43/11.41/11.52e6 (the earlier build, implementation-metal/). M3 Python on 8 cores 2.18e6 and 1.95/1.80/1.70e6.
+The Metal build in implementation-app/ measured 33.4e6 and 12.0/12.2/11.7e6; its times differ from the Metal column
+below by under 4% (level 124: 26 s). See macbook-m3-metal-main.md.
+
+92|(57, 57, 57, 57)|(4, 4, 4)|206|(30, 37, 40, 43)|9987|199|2^19.803|None|2^92.00|figure point|5090=under a second (0.00132s)|Metal=under a second (0.0637s)|Py8=under a second (0.478s)
+100|(56, 57, 57, 57)|(4, 4, 4)|206|(30, 37, 40, 43)|9987|199|2^26.111|None|2^100.00|figure point|5090=under a second (0.0203s)|Metal=2 s (2.19s)|Py8=33 s (33.3s)
+108|(56, 56, 57, 57)|(4, 4, 4)|206|(30, 37, 40, 43)|9987|199|2^27.248|None|2^108.00|figure point|5090=under a second (0.14s)|Metal=8 s (8.12s)|Py8=76 s (76.3s)
+116|(56, 56, 56, 57)|(4, 4, 4)|206|(30, 37, 40, 43)|9987|199|2^28.045|None|2^116.00|figure point|5090=under a second (0.303s)|Metal=16 s (16.1s)|Py8=2 min (137s)
+124 main|(56, 56, 56, 56)|(4, 4, 4)|206|(30, 37, 40, 43)|9987|199|2^28.712|28.7|2^124.00|0.7-1.7 s|5090=under a second (0.526s)|Metal=27 s (27s)|Py8=4 min (222s)
+124 K=157|(56, 56, 56, 56)|(4, 4, 4)|157|(18, 20, 21, 21)|6998|199|2^34.323|34.3|2^124.00|39-55 s|5090=12 s (12.2s)|Metal=14 min (864s)|Py8=2.8 h (1.01e+04s)
+124 K=110|(56, 56, 56, 56)|(4, 4, 4)|110|(13, 13, 14, 14)|4992|199|2^42.401|42.4|2^124.00|3.1-3.3 h|5090=31 min (1.87e+03s)|Metal=51.1 h (1.84e+05s)|Py8=31 days (2.68e+06s)
+132 main|(55, 56, 56, 56)|(4, 4, 4)|222|(48, 26, 26, 27)|10000|199|2^35.152|35.2|2^132.00|73-75 s|5090=11 s (10.8s)|Metal=19 min (1.16e+03s)|Py8=4.9 h (1.75e+04s)
+132 alt|(56, 56, 56, 55)|(3, 4, 5)|220|(30, 30, 20, 50)|10000|198|2^34.871|34.9|2^132.00|53-101 s|5090=32 s (31.9s)|Metal=27 min (1.61e+03s)|Py8=4.4 h (1.59e+04s)
+140|(56, 56, 55, 55)|(3, 4, 5)|230|(28, 29, 30, 28)|9995|198|2^41.275|41.3|2^140.00|84-95 min|5090=16 min (984s)|Metal=24.8 h (8.92e+04s)|Py8=14 days (1.24e+06s)
+SEGWIT, the lock without pins, no longer built (the paper's points are now the lock with pins, at the end);
+90 commitments without the clamp; M3 Metal at 39e6 measured over short spends at levels 64 and 68 (macbook-m3-metal-main.md)
+j=2 58..: forgery 64.209 bits, 2^21.886 tries; paper rate 1.65e9: under a second; ours 3.62e9: under a second; M3 Metal 39e6: under a second
+j=3 58..: forgery 72.209 bits, 2^29.886 tries; paper rate 1.65e9: under a second; ours 3.62e9: under a second; M3 Metal 39e6: 25 s
+j=4 58..: forgery 80.195 bits, 2^37.886 tries; paper rate 1.65e9: 3 min; ours 3.62e9: 70 s; M3 Metal 39e6: 1.8 h
+j=5 57..: forgery 88.194 bits, 2^45.886 tries; paper rate 1.65e9: 10.9 h; ours 3.62e9: 5.0 h; M3 Metal 39e6: 19 days
+j=6 56..: forgery 96.193 bits, 2^53.886 tries; paper rate 1.65e9: 117 days; ours 3.62e9: 53 days; M3 Metal 39e6: 14 years
+j=7 55..: forgery 104.189 bits, 2^61.886 tries; paper rate 1.65e9: 82 years; ours 3.62e9: 37 years; M3 Metal 39e6: 3462 years
+SEGWIT WITH PINS, 79 commitments, 9 positions, 4 pinned, 1,985 bytes (implementation-app/qsb2/p2wsh_pins.py); RTX 5090
+at 3.83e9 (level 80's lengths, before the optimisations), M3 Metal at 51.6e6 (the faster build, two spends at level 80)
+64 (58, 8 x 59): forgery 64.093 bits, 2^15.791 tries; RTX 5090: under a second; M3 Metal: under a second
+72 (57, 8 x 59): forgery 72.093 bits, 2^23.791 tries; RTX 5090: under a second; M3 Metal: under a second
+80 (56, 8 x 59): forgery 80.093 bits, 2^31.791 tries; RTX 5090: 1.0 s; M3 Metal: 72 s
+88 (55, 8 x 59): forgery 88.093 bits, 2^39.791 tries; RTX 5090: 4.1 min; M3 Metal: 5.1 h
+96 (55, 58, 7 x 59): forgery 96.093 bits, 2^47.791 tries; RTX 5090: 17.7 h; M3 Metal: 55 days

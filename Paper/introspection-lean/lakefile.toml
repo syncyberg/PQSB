@@ -1,0 +1,11 @@
+name = "introspection"
+version = "0.1.0"
+defaultTargets = ["Introspection"]
+
+[[require]]
+name = "VCVio"
+git = "https://github.com/Verified-zkEVM/VCVio"
+rev = "341b29d92a73002b3593a9ef34f0ad1cbd6126d1"
+
+[[lean_lib]]
+name = "Introspection"
