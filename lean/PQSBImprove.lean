@@ -99,3 +99,17 @@ import PQSBImprove.Security.SharedBaseQueries
 import PQSBImprove.Security.SharedChallengeReduction
 import PQSBImprove.Security.SigningExposure
 import PQSBImprove.Security.SourceByteBounds
+import PQSBImprove.Security.CacheRefreshGame
+import PQSBImprove.Security.CachedContinuation
+import PQSBImprove.Security.CompletionExecution
+import PQSBImprove.Security.ConditionalAveraging
+import PQSBImprove.Security.ExhaustedContinuation
+import PQSBImprove.Security.OfferedCounting
+import PQSBImprove.Security.OfferedDisclosure
+import PQSBImprove.Security.PrivateCompletion
+import PQSBImprove.Security.ReleasedBlockSeparation
+import PQSBImprove.Security.SigningGame
+import PQSBImprove.Security.SigningPostGame
+import PQSBImprove.Security.SigningPostRate
+import PQSBImprove.Security.SourceFreshRounds
+import PQSBImprove.Security.SigningPatch

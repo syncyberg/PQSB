@@ -422,6 +422,18 @@ The joint real-signing/accepted-spend probability theorem and native refinement
 remain open. See [the P17 scope](lean/README.md#actual-accepted-prefixes-and-shared-byte-base-reductions)
 and [verification record](verification/p17.json).
 
+P18 constructs the completed counting execution from an actual good cache and
+preserves private-client result/log/cache with a `Q + 58` completion budget.
+It combines prequeries, successful or exhausted signing, and postqueries with
+error `(2 * Qpre + Qpost) * upperRate`, retaining both full observations.
+Actual offered disclosures give the curve count, and programming the released
+block preserves the bound for distinct forged contexts or exposes a recorded
+collision. The fresh-round base-forgery branch now has the original shared-byte
+bound. Charged verifier metadata, physical component-dependent signing addresses,
+their final joint composition and native refinement remain open. See
+[the P18 scope](lean/README.md#complete-signing-observations-and-concrete-completion-data)
+and [verification record](verification/p18.json).
+
 ## Upstream gaps and what P0 closes
 
 This comparison is against the pinned commit, not every version of upstream.
