@@ -16,7 +16,7 @@ are upstream work. They are included only through the Git submodule
 | `patches/` | Our proposed implementation changes, stored as patches against the pinned upstream commit |
 | `tests/` | Our regression and Bitcoin Core differential checks |
 | `scripts/p0/` | Our reproduction, axiom-audit, source-certificate, and publication checks |
-| `verification/p0.json` | Portable verification results and source provenance |
+| `verification/` | Portable verification results and source provenance, separated by milestone |
 
 The upstream paper is at
 [`upstream/PQSB/Paper/introspection-pqsb.pdf`](https://github.com/EspressoSystems/PQSB/blob/3580b122962cca4089b92ae11cbd0ab1791682c5/Paper/introspection-pqsb.pdf).
@@ -71,14 +71,22 @@ Our selection package does not yet instantiate its security theorem. Builds,
 proofs, byte checks, and differential tests provide different kinds of evidence;
 passing one does not establish the claims covered by another.
 
-## Current P0 improvements
+## Current improvements
 
 - An opcode-level Lean refinement of the 113-commitment `AllBlCllllf / 422`
   selection prefix, cleanup, and first two signature checks to the upstream pool model.
+- A concrete signed-magnitude Script-number codec with a proved round trip and
+  four-byte operand bounds, an executable prefix byte parser/interpreter, and
+  proofs from commitment-loading bytes through selection to the upstream pool model.
 - A proposed four-byte Script-number limit fix for Python PICK/ROLL, represented by
   [`patches/pick-roll-number-limit.patch`](patches/pick-roll-number-limit.patch).
 - Reproducible builds, axiom audits, source-byte checks, and 22 numeric boundary cases
   checked against Bitcoin Core.
+
+The P1 validation includes 2,358 Lean runtime cases and 34 Bitcoin Core numeric
+cases, with zero mismatches. These are separate from the original 22-case
+patch regression suite; the Core cases overlap. Five new proof modules passed
+individual kernel replays. See [the P1 record](verification/p1.json).
 
 The [formalization overview](lean/README.md) states the exact proof boundary and
 remaining assumptions. These results improve proof coverage and model consistency;
@@ -96,10 +104,10 @@ and [Introspection scope](https://github.com/EspressoSystems/PQSB/blob/3580b1229
 
 | Gap at the pinned baseline | Our contribution | Current boundary |
 | --- | --- | --- |
-| The pool model rejects out-of-pool depths, while real ROLL can reach other stack items; its byte-length exclusion was left informal. | Prove above-pool exclusion from number/digest lengths and below-pool exclusion using cleanup plus the signature guard. | Proved in our opcode model, under explicit codec, hash-length, key-length, and initial-pool premises. |
+| The pool model rejects out-of-pool depths, while real ROLL can reach other stack items; its byte-length exclusion was left informal. | Prove above-pool exclusion from number/digest lengths and below-pool exclusion using cleanup plus the signature guard. | The concrete-byte theorem instantiates the codec and derives the entry stack from typed commitment-loading bytes; hash and key-length premises remain. |
 | Symbolic depths and layout arithmetic did not give a primitive-execution refinement to the pool model. | `checked_prefix_refines` connects the concrete selection schedule, 102-item cleanup, and first two signature checks to `tagPoolRunDepth`. | Covers the 113-commitment `AllBlCllllf / 422` prefix; not the full spending script. |
 | The Python PICK/ROLL model omitted the four-byte operand check used in our semantics. | A separate patch fixes the check; 22 cases have six baseline model/Core mismatches and zero after patching. | Regression evidence for these cases, not equivalence of the entire Python and Core interpreters. |
-| A proof of our modeled schedule needs a connection to generated script bytes. | Lean certifies the literal instruction encoding; an external Python check compares selected generated fixtures. | The generator, byte parser, arbitrary generator inputs, and Core-to-model simulation are not formally verified. |
+| A proof of our modeled schedule needs a connection to generated script bytes. | Lean certifies the literal instruction encoding; an external Python check compares selected generated fixtures. | Our restricted Lean byte parser and literal-push correspondence are now proved. Python-generator equivalence and Core-to-model simulation remain open. |
 | The complete ECDSA blocks and concrete security composition remain disconnected. | P0 supplies a selection-prefix lemma that future composition can use. | Full Script-to-`ECV`, concrete `ForgerBound` and `Simulatable`, and the composed security bound remain open. |
 | Concrete curve facts, implementation nonce distributions, uncapped retries, quantum queries, and other schedules need further treatment. | P0 records these limits and preserves upstream provenance. | Not closed by this project. |
 
@@ -109,13 +117,14 @@ The result is **conditional refinement inside a defined semantics**. There is no
 proved implication yet from arbitrary Bitcoin Core acceptance to our `Eval`
 relation, or from this prefix lemma to complete PQSB security.
 
-- **Explicit premises:** the number codec round trip, 20-byte hash outputs,
-  successful signature verification implying a 33- or 65-byte key, and the initial
-  pool containing 113 twenty-byte commitments. The stronger entry-model theorem
-  additionally requires a duplicate-free pool.
-- **Implementation correspondence:** our opcode semantics, actual Script-number
-  bytes, generator output, parser behavior, and Core execution still need a formal
-  connection. Source checks and finite tests currently provide supporting evidence.
+- **Explicit premises:** 20-byte hash outputs and successful signature verification
+  implying a 33- or 65-byte key. The new theorem takes 113 typed twenty-byte
+  commitments and an arbitrary witness; it proves their loading order. The concrete
+  codec round trip is proved. The entry-model corollary still needs pool uniqueness.
+- **Implementation correspondence:** concrete Lean bytes, parsing, and execution
+  now refine the opcode semantics for the fixed prefix. Python-generator equivalence,
+  concrete cryptographic implementations, and Core-to-Lean correspondence remain
+  open. Finite differential tests provide evidence, not a universal equivalence proof.
 - **Security composition:** the remaining ECDSA/DER/sighash and final-stack logic,
   concrete curve and cryptographic assumptions, signing distributions, and classical
   versus quantum adversary models are separate obligations.
@@ -125,8 +134,11 @@ relation, or from this prefix lemma to complete PQSB security.
 
 The [detailed trust register](lean/README.md#trust-register) identifies the relevant
 definitions and the work required to close each boundary. The next proof work is
-to instantiate the concrete byte/Script interfaces and extend the prefix bridge
-through the ECDSA blocks to `ECV`, before composing the concrete security theorem.
+to extend the concrete prefix bridge through every ECDSA block, DER decoding,
+CODESEPARATOR/BIP143 message binding, and the final stack check to `ECV`, before
+composing the concrete security theorem. Complete soundness is the priority; the
+current result is still a prefix theorem. The synthetic execution tests explicitly
+show that prefix success does not require the later ordinary-signature check.
 
 ## Reproduce
 
@@ -150,6 +162,7 @@ python3 scripts/p0/check_source.py
 cargo build --release --locked --manifest-path upstream/PQSB/pqai-btc-everything/implementation-app/verifier/Cargo.toml
 python3 tests/selection_bounds.py --baseline
 python3 tests/selection_bounds.py
+python3 tests/bytecode.py
 python3 scripts/p0/check_public_tree.py
 ```
 

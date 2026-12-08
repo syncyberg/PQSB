@@ -1,0 +1,220 @@
+{
+  "milestone": "P1 concrete loaded-prefix soundness",
+  "full_protocol_soundness_proved": false,
+  "upstream_repository": "https://github.com/EspressoSystems/PQSB",
+  "upstream_commit": "3580b122962cca4089b92ae11cbd0ab1791682c5",
+  "upstream_source_modified": false,
+  "toolchain": "Lean 4.36.0, unchanged pinned dependency manifests",
+  "scope": {
+    "commitments": 113,
+    "schedule": "AllBlCllllf",
+    "joins": "422",
+    "levels": [
+      64,
+      72,
+      80,
+      88
+    ],
+    "first_gate_limits": [
+      58,
+      57,
+      56,
+      55
+    ],
+    "selected_commitments": 11,
+    "cleanup_items": 102,
+    "signature_checks_covered": 2,
+    "initial_witness": "Arbitrary byte stack"
+  },
+  "top_theorem": "PQSBImprove.Bytecode.loaded_prefix_refines",
+  "theorem_result": "Successful concrete loaded-prefix execution yields the actual selection trace and the same eleven selected commitments in upstream tagPoolRunDepth.",
+  "discharged_model_interfaces": [
+    "Concrete Script-number round trip for every integer",
+    "Literal encoding/decoding for the certified template range",
+    "Executable prefix operations to the Step/Eval relations",
+    "Initial pool layout derived from typed commitment-loading bytes"
+  ],
+  "remaining_theorem_interfaces": [
+    "Hash output length is twenty bytes",
+    "Successful signature verification implies a 33- or 65-byte public key"
+  ],
+  "typed_input": "Fin 113 -> Fin 20 -> UInt8; length facts follow from construction, not from the arbitrary witness",
+  "remaining_obligations": [
+    "Complete ECDSA blocks and opening-to-position correspondence",
+    "DER/key parsing and CODESEPARATOR/BIP143/sighash binding to ECV",
+    "All eight positions and final signature/clean-stack conditions",
+    "Python-generator and Bitcoin Core correspondence",
+    "Concrete security-game composition, curve facts, cryptographic and distributional assumptions",
+    "Quantum-query security and additional schedules"
+  ],
+  "build": {
+    "command": [
+      "lake",
+      "build"
+    ],
+    "cwd": "lean",
+    "exit_code": 0
+  },
+  "axiom_audit": {
+    "command": [
+      "python3",
+      "scripts/p0/audit.py",
+      "selection"
+    ],
+    "exit_code": 0,
+    "theorem_constants": 285,
+    "p0_theorem_constants": 170,
+    "includes_generated_auxiliary_theorems": true,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "new_axioms": false,
+    "native_decide_used": false,
+    "note": "Axiom collection does not discharge theorem hypotheses."
+  },
+  "kernel_replay": [
+    {
+      "module": "PQSBImprove.ScriptNum",
+      "exit_code": 0,
+      "seconds": 5.615,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.ScriptNum"
+      ]
+    },
+    {
+      "module": "PQSBImprove.Bytecode",
+      "exit_code": 0,
+      "seconds": 5.321,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.Bytecode"
+      ]
+    },
+    {
+      "module": "PQSBImprove.BytecodeSoundness",
+      "exit_code": 0,
+      "seconds": 5.394,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.BytecodeSoundness"
+      ]
+    },
+    {
+      "module": "PQSBImprove.PrefixCertificate",
+      "exit_code": 0,
+      "seconds": 5.356,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.PrefixCertificate"
+      ]
+    },
+    {
+      "module": "PQSBImprove.CommitmentLoading",
+      "exit_code": 0,
+      "seconds": 5.348,
+      "output": "",
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "PQSBImprove.CommitmentLoading"
+      ]
+    }
+  ],
+  "validation": {
+    "bytecode": {
+      "counts": {
+        "codec": 2295,
+        "execution": 47,
+        "core": 34,
+        "prefix_positive": 8,
+        "prefix_negative": 8
+      },
+      "lean_requests": 2358,
+      "mismatches": 0,
+      "failures": [],
+      "prefix_crypto": "synthetic; not a cryptographic or full-script test"
+    },
+    "core_library": "bitcoinconsensus 0.106.0+26.0",
+    "consensus_flags": "VERIFY_ALL_PRE_TAPROOT; no relay-policy flags",
+    "existing_patched_numeric_read_cases": 22,
+    "existing_patched_numeric_read_mismatches": 0,
+    "source_fixture_check": {
+      "source": "upstream/PQSB/pqai-btc-everything/implementation-app/qsb2/p2wsh_tags.py",
+      "source_sha256": "d6163be7b8c72ff3f952419586f693b227bd1cc40e640838d710506fa7ad020e",
+      "selection_sha256": "25fac38318096f8106a12992be3d8a169371fce95e631e84af7446af7e56380b",
+      "selection_hex": "028f007a01777a01737a6f94947a029b007aa6887a017379a9887a017579a9880286007a01787a6e94907a0295007aa6887a017879a988017f7a017b7a6e94907a0291007aa6887a017b79a9887a017d79a9887a017f79a9887a02810079a9880283007a7a02840079a988",
+      "levels": [
+        {
+          "level": 64,
+          "selection_bytes": 107,
+          "cleanup_items": 102,
+          "first_gate_limit": 58,
+          "gate_hex": "785379ad537982013a8878ad",
+          "script_bytes": 2686
+        },
+        {
+          "level": 72,
+          "selection_bytes": 107,
+          "cleanup_items": 102,
+          "first_gate_limit": 57,
+          "gate_hex": "785379ad53798201398878ad",
+          "script_bytes": 2686
+        },
+        {
+          "level": 80,
+          "selection_bytes": 107,
+          "cleanup_items": 102,
+          "first_gate_limit": 56,
+          "gate_hex": "785379ad53798201388878ad",
+          "script_bytes": 2686
+        },
+        {
+          "level": 88,
+          "selection_bytes": 107,
+          "cleanup_items": 102,
+          "first_gate_limit": 55,
+          "gate_hex": "785379ad53798201378878ad",
+          "script_bytes": 2686
+        }
+      ]
+    },
+    "limitations": "Finite tests and synthetic-crypto execution cases are not formal Core equivalence or cryptographic validation."
+  },
+  "proof_sources_sha256": {
+    "lean/PQSBImprove/Bytecode.lean": "04bbdfe54b50ae837d2caf52d7ea500ba59c304977875b39f3f52e3599cc248a",
+    "lean/PQSBImprove/BytecodeSoundness.lean": "d6b0af3b1b30a0d7554f08a413d70f300a9fe8db39428e4dcaf838e3563553c9",
+    "lean/PQSBImprove/CommitmentLoading.lean": "cd8de12850fdee094e09185c5b06a65f269f5864ef7f63e077718fb37da020af",
+    "lean/PQSBImprove/PrefixCertificate.lean": "fdeeca4b3a1f76230ade23306788909c676c8dfc6daaa43a778692ee5bc1172d",
+    "lean/PQSBImprove/ScriptNum.lean": "cde68c5e73f95e9af286df5834a3bc83da604c3b16ac6ef9e6bbbb0d99a7c3ba",
+    "lean/PQSBImprove/Selection/ModelBridge.lean": "7d7ade5c6a8a5e949d8db8eca4b0793daeeaeadddf8fc18729b9b4c874dffe83",
+    "lean/PQSBImprove/Selection/Opcodes.lean": "fc3ca37de2a31f152bae32c26839bde472671f39476ddac499ad8a9447e226b1",
+    "lean/PQSBImprove/Selection/PoolIsolation.lean": "ef5d664760d23380fd4e09ba138472ec6cab7aeac64a0fdd0257795497eb2ac5",
+    "lean/PQSBImprove/Selection/ProgramBridge.lean": "eee5ebcb9a74a501b42bd480eab5e887b627845e119e9e9750f87f8702492ba8",
+    "lean/PQSBImprove/Selection/ScriptSemantics.lean": "85b113172f7519480f9cb1e4d8e1833caef2d5d76843a9dd949196cfd25cfce3",
+    "lean/PQSBImprove/Selection/SourceCertificate.lean": "8251e689c9151d10c2fc1e042784ac6677a91f79defeee2de6d4a70587b796b3",
+    "lean/PQSBImprove/Selection/TraceBridge.lean": "8efbcd9ff8a29818aebe84ed5e066b89109b4273d49ea9a5e205e96c3f7847ae",
+    "lean/PQSBImprove/Selection/VerifiedSelection.lean": "27865e6003d4806592e7217094c551271ab15611aca1ad825b9259f13708aadf",
+    "lean/PQSBImprove.lean": "a47222d0fb2f9ef47f7b86da0f686dec2658ed75959b2ce39a4395c696097429"
+  },
+  "test_sources_sha256": {
+    "tests/BytecodeRunner.lean": "bff4d70cc28ba7de7fd13cf130c4b6c8ec1994a0d12e2c1c3bc5d7e94b44222a",
+    "tests/bytecode.py": "137c1bbe0fa58184d8e8554cbbd857e72d15545b07292dcc4262b510893dd6cc"
+  },
+  "historical_record": "verification/p0.json is preserved as the P0 snapshot; this record supersedes its current interface status."
+}
