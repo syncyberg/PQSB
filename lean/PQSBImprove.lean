@@ -376,3 +376,13 @@ import PQSBImprove.Security.WitnessMessageReceipts
 import PQSBImprove.Security.WitnessSignatureReceipts
 import PQSBImprove.Transaction.HonestSerialization
 import PQSBImprove.Transaction.HonestSpend
+import PQSBImprove.Generator.MutableSearchWitness
+import PQSBImprove.Generator.SearchWitness
+import PQSBImprove.Generator.SourceModelCheck
+import PQSBImprove.Security.MemoizedQueries
+import PQSBImprove.Security.MetadataShortCache
+import PQSBImprove.Security.WitnessShortReceipts
+import PQSBImprove.Transaction.SearchSpend
+import PQSBImprove.Transaction.SourceHonestSerialization
+import PQSBImprove.Transaction.SourceSerialization
+import PQSBImprove.Transaction.SourceSpend

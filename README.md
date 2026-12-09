@@ -630,6 +630,24 @@ and cache field is preserved. Global query budgets remain unchanged. See
 [the P34 scope](lean/README.md#honest-raw-spends-and-source-byte-verification)
 and [verification record](verification/p34.json).
 
+P35 removes the intermediate successful-check and witness premises from the
+search-to-spend result. The actual successful mutable search and finite ordinary
+integer/RFC signing call now derive all frames, the first tag plan, complete
+witness construction and raw transaction acceptance at the returned nonce fields.
+The literal source transaction serializer also reaches the same accepted bytes,
+with its automatic witness flag, input-attached witness and checked integer widths.
+The source `model.py.check` wrapper now has a failure-aware correspondence that
+retains malformed-DER errors, non-ALL errors and low-S normalization.
+
+A public memoizing oracle compiler preserves the original result and full logical
+query history under any table sampler. A proved uniform footprint bound yields a
+real external query budget. The sixteen short-mode completion slots and actual
+components are cached without assuming ALL opening types. The fixed verifier's
+smaller footprint and integration into the final security reduction remain to be
+proved; global 80068 and conditional 340 budgets are unchanged. See
+[the P35 scope](lean/README.md#actual-search-results-source-serialization-and-query-memoization)
+and [verification record](verification/p35.json).
+
 ## Upstream gaps and what P0 closes
 
 This comparison is against the pinned commit, not every version of upstream.
@@ -665,9 +683,10 @@ concrete SHA256/RIPEMD160 with random tables.
   Core acceptance to these semantics remains open. Finite differential tests are
   evidence, not equivalence proofs. P33 proves optimized multiplication through
   literal integer assignments, without identifying Python VM execution.
-  P34 derives complete honest raw-spend acceptance from successful source
-  observations. Full nonce-search integration and unbounded-loop termination
-  remain distinct obligations.
+  P35 derives complete honest raw-spend acceptance from successful nonce search
+  and finite ordinary signing, including checked-width source serialization.
+  Complete production orchestration and unbounded-loop termination remain
+  distinct obligations.
 - **Security scope:** the numerical theorem uses one signing session, one finite
   production-schedule prefix, ideal independent separated-cell offsets, and ideal
   independent SHA/RIPEMD tables. The event requires an accepted transaction with
