@@ -7,6 +7,23 @@ are upstream work. They are included only through the Git submodule
 [`upstream/PQSB`](upstream/PQSB), pinned to
 `3580b122962cca4089b92ae11cbd0ab1791682c5`.
 
+## Current milestone: P38
+
+P38 closes the public guarded reduction inside the original classical ideal-table
+soundness theorem. [`GuardedSoundness.original_bound`](lean/PQSBImprove/Security/GuardedSoundness.lean)
+proves a complete numerical bound for the same accepted-and-fresh event, reducing
+the verification suffix from 80068 to 102 queries in the raw coupling and causal
+exception terms. Other exposure and retained-counting budgets stay unchanged.
+The new bound is proved no larger than the previous bound.
+
+The milestone also proves finite solver report-scheduling and fixed-batch overflow
+bounds, connects both generated setup checks to one abort charge, and models the
+actual public funding-output hash query. It does **not** claim full native protocol
+verification or quantum security. The probability endpoint still uses a fixed
+supplied UTXO snapshot; dynamic funded-output integration remains open.
+See the [P38 proof scope](lean/README.md#p38-original-game-guarded-soundness-and-solver-accounting)
+and [reproducible verification record](verification/p38.json).
+
 ## Repository boundaries
 
 | Path | Contents and provenance |
@@ -49,7 +66,7 @@ flowchart TD
     I --> T["Our patch in a temporary test workspace"]
     T --> C["Differential checks against Bitcoin Core"]
     S -->|"literal HashChain definitions"| P
-    P -. "probability composition still open" .-> S
+    P --> Q["P32/P38: original classical ideal-table bound"]
 ```
 
 There are three different integration mechanisms:
@@ -660,8 +677,8 @@ The memoizing public verifier now has proved external SHA budgets of 82 for the
 fixed script, 100 with checked metadata/completion, and 102 with raw transaction
 preparation/P2WSH envelope on the expected-script byte branch. Original results
 and full chronological logical histories are retained. Different accepted scripts
-keep the actual hash-collision alternative. The final probability theorem still
-uses 80068: lazy-cache/collision/causal-event transport and the global reduction
+keep the actual hash-collision alternative. At P36, the final probability theorem still
+used 80068: lazy-cache/collision/causal-event transport and the global reduction
 must be proved before substituting 102. Accepted solver-output correctness also
 does not identify solver report order/distribution with the fixed-prefix security
 experiment. See [the P36 scope](lean/README.md#complete-source-signing-entry-points-and-public-query-bounds)
@@ -676,7 +693,7 @@ query log. The exceptional outcome is explicitly labeled as a collision.
 Memoization now preserves the concrete lazy handler's failure flag on all paths
 and its whole result/cache on good paths. First-access history proofs preserve
 collision and causal-prediction events, including receipts from actual good lazy
-execution. The full original probability theorem still uses 80068: the remaining
+execution. At P37, the full original probability theorem still used 80068: the remaining
 integration must handle unchanged query prefixes, offered/idle signing branches
 and final event transport. Separately, the copied-prefix streaming SHA loop now
 reaches the exact accepted raw-byte endpoint, and actual final TagLock setup checks
@@ -728,11 +745,18 @@ concrete SHA256/RIPEMD160 with random tables.
   distinct input outpoints and a prepared BIP143 context different from the
   released context, when one exists. It is not a theorem for every accepted spend,
   real RNG/setup-abort conditioning, arbitrary retry protocols, efficient simulation
-  or quantum oracle queries. Solver report ordering/distribution is not yet
-  identified with the fixed production-prefix experiment.
+  or quantum oracle queries. Solver launches retain at most 256 hits in arrival
+  order before sorting. P38 proves the modeled report stream preserves first
+  success under explicit coverage/no-overflow conditions; native execution,
+  adaptive overflow accounting and batch lookahead remain separate obligations.
 - **Ledger:** the UTXO snapshot is an explicit input. Its authenticity, uniqueness,
   unspentness and chain provenance, as well as remaining transaction/block-wide
-  validity checks, are not established by this local spending checker.
+  validity checks, are not established by this local spending checker. The
+  probability theorem fixes that snapshot before setup/table sampling. An actual
+  target funding script depends on the generated pool and its hash query; the new
+  public funding constructor models that dependency, but its security-game
+  integration still requires a dynamic coin interface. Conditioning the existing
+  fixed-snapshot theorem does not establish that extension.
 - **Verification tools:** Lean's kernel, `propext`, `Classical.choice`, `Quot.sound`,
   imported environments and the checking toolchain remain trusted. Individual
   `leanchecker` replays use imported environments; they are neither a second kernel
