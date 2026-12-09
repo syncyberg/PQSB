@@ -550,6 +550,18 @@ accepted-Boolean projection alone does not retain causal safety. See
 [the P28 scope](lean/README.md#joint-source-comparison-and-visible-acceptance-branches)
 and [verification record](verification/p28.json).
 
+P29 carries the actual accepted transaction and its freshness condition through
+the original generated execution and into the same visible offered/idle games.
+Full causal safety is consumed before source comparison; only visible collision
+safety and a prediction-or-window alternative enter the event. The actual
+supported offer now has a joint curve/window bound. Accepted Script execution
+also supplies the eight opening-hash receipts needed by the public decoder,
+whose complete cache footprint is proved. All nineteen new modules have
+individual kernel replays. The remaining event-to-base and final bound assembly,
+and native implementation refinement, are still open. See
+[the P29 scope](lean/README.md#fresh-spend-reduction-and-witness-read-provenance)
+and [verification record](verification/p29.json).
+
 ## Upstream gaps and what P0 closes
 
 This comparison is against the pinned commit, not every version of upstream.
