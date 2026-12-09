@@ -562,6 +562,19 @@ and native implementation refinement, are still open. See
 [the P29 scope](lean/README.md#fresh-spend-reduction-and-witness-read-provenance)
 and [verification record](verification/p29.json).
 
+P30 derives recovered root values and disclosure records from the actual
+generated execution, removing those semantic premises from the accepted-spend
+classification. Actual verifier receipts now prove that the public decoder
+preserves the full cache. Instrumented offered and idle base games have numeric
+bounds with public budgets `Qpre+Qpost+34` and `Qpre+Qpost+23`, respectively;
+their discarded scan/verifier work is erased only in the static winning event.
+The exact ideal setup law retains the full generated root vector shared with
+later work. All twenty-two new modules have individual kernel replays. The
+source-event-to-base connection and final unconditional probability assembly
+remain open, along with native refinement. See
+[the P30 scope](lean/README.md#generated-root-provenance-and-instrumented-base-bounds)
+and [verification record](verification/p30.json).
+
 ## Upstream gaps and what P0 closes
 
 This comparison is against the pinned commit, not every version of upstream.
