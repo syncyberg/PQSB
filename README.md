@@ -648,6 +648,25 @@ proved; global 80068 and conditional 340 budgets are unchanged. See
 [the P35 scope](lean/README.md#actual-search-results-source-serialization-and-query-memoization)
 and [verification record](verification/p35.json).
 
+P36 proves accepted raw bytes from a single successful signing-and-serialization
+entry point. `SourceSigningSpend.bytes_sound` covers the finite mutable search;
+`SolverSigningSpend.bytes_sound` covers arbitrary parsed solver reports that the
+host independently rechecks. Both use the program's own public key, final nonce
+fields, exact witness and actual UTXO amount. Intermediate search/sign/frame/packing
+successes are derived. Solver report correctness, claimed counts and coverage are
+not assumptions of these output-correctness results.
+
+The memoizing public verifier now has proved external SHA budgets of 82 for the
+fixed script, 100 with checked metadata/completion, and 102 with raw transaction
+preparation/P2WSH envelope on the expected-script byte branch. Original results
+and full chronological logical histories are retained. Different accepted scripts
+keep the actual hash-collision alternative. The final probability theorem still
+uses 80068: lazy-cache/collision/causal-event transport and the global reduction
+must be proved before substituting 102. Accepted solver-output correctness also
+does not identify solver report order/distribution with the fixed-prefix security
+experiment. See [the P36 scope](lean/README.md#complete-source-signing-entry-points-and-public-query-bounds)
+and [verification record](verification/p36.json).
+
 ## Upstream gaps and what P0 closes
 
 This comparison is against the pinned commit, not every version of upstream.
@@ -683,17 +702,17 @@ concrete SHA256/RIPEMD160 with random tables.
   Core acceptance to these semantics remains open. Finite differential tests are
   evidence, not equivalence proofs. P33 proves optimized multiplication through
   literal integer assignments, without identifying Python VM execution.
-  P35 derives complete honest raw-spend acceptance from successful nonce search
-  and finite ordinary signing, including checked-width source serialization.
-  Complete production orchestration and unbounded-loop termination remain
-  distinct obligations.
+  P36 derives honest raw-spend acceptance from one successful finite source
+  signing-and-serialization result, for mutable search or host-rechecked solver
+  reports. Native execution and unbounded-loop termination remain separate.
 - **Security scope:** the numerical theorem uses one signing session, one finite
   production-schedule prefix, ideal independent separated-cell offsets, and ideal
   independent SHA/RIPEMD tables. The event requires an accepted transaction with
   distinct input outpoints and a prepared BIP143 context different from the
   released context, when one exists. It is not a theorem for every accepted spend,
   real RNG/setup-abort conditioning, arbitrary retry protocols, efficient simulation
-  or quantum oracle queries.
+  or quantum oracle queries. Solver report ordering/distribution is not yet
+  identified with the fixed production-prefix experiment.
 - **Ledger:** the UTXO snapshot is an explicit input. Its authenticity, uniqueness,
   unspentness and chain provenance, as well as remaining transaction/block-wide
   validity checks, are not established by this local spending checker.

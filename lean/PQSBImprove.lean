@@ -386,3 +386,14 @@ import PQSBImprove.Transaction.SearchSpend
 import PQSBImprove.Transaction.SourceHonestSerialization
 import PQSBImprove.Transaction.SourceSerialization
 import PQSBImprove.Transaction.SourceSpend
+import PQSBImprove.Generator.SolverIngress
+import PQSBImprove.Generator.SolverSequence
+import PQSBImprove.Generator.SolverSigning
+import PQSBImprove.Generator.SourceSigning
+import PQSBImprove.Security.CheckedMetadataFootprint
+import PQSBImprove.Security.ExpectedScriptFootprint
+import PQSBImprove.Security.PrimitiveFootprints
+import PQSBImprove.Security.RawExpectedFootprint
+import PQSBImprove.Security.ScriptCallFootprints
+import PQSBImprove.Transaction.SolverSigningSpend
+import PQSBImprove.Transaction.SourceSigningSpend
