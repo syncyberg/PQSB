@@ -667,6 +667,23 @@ does not identify solver report order/distribution with the fixed-prefix securit
 experiment. See [the P36 scope](lean/README.md#complete-source-signing-entry-points-and-public-query-bounds)
 and [verification record](verification/p36.json).
 
+P37 adds a public reduction with a uniform 102-query budget. Its byte-only branch
+retains the original result and complete logical history for the expected script;
+a different script triggers only a two-input SHA probe. Original acceptance implies
+either preserved acceptance or an actual collision in the reduction's own external
+query log. The exceptional outcome is explicitly labeled as a collision.
+
+Memoization now preserves the concrete lazy handler's failure flag on all paths
+and its whole result/cache on good paths. First-access history proofs preserve
+collision and causal-prediction events, including receipts from actual good lazy
+execution. The full original probability theorem still uses 80068: the remaining
+integration must handle unchanged query prefixes, offered/idle signing branches
+and final event transport. Separately, the copied-prefix streaming SHA loop now
+reaches the exact accepted raw-byte endpoint, and actual final TagLock setup checks
+reduce to the existing unconditioned duplicate-commitment abort charge. See
+[the P37 scope](lean/README.md#public-branch-reduction-lazy-cache-refinement-and-source-setup)
+and [verification record](verification/p37.json).
+
 ## Upstream gaps and what P0 closes
 
 This comparison is against the pinned commit, not every version of upstream.

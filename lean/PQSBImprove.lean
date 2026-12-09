@@ -397,3 +397,14 @@ import PQSBImprove.Security.RawExpectedFootprint
 import PQSBImprove.Security.ScriptCallFootprints
 import PQSBImprove.Transaction.SolverSigningSpend
 import PQSBImprove.Transaction.SourceSigningSpend
+import PQSBImprove.Generator.SourceScriptScan
+import PQSBImprove.Generator.SourceSetupCheck
+import PQSBImprove.Generator.StreamingNonceSearch
+import PQSBImprove.Security.GuardedRawVerifier
+import PQSBImprove.Security.MemoizedDoubleHash
+import PQSBImprove.Security.MemoizedHistory
+import PQSBImprove.Security.MemoizedReceipts
+import PQSBImprove.Security.MemoizedState
+import PQSBImprove.Security.ScriptCollisionProbe
+import PQSBImprove.Security.SourceSetupGuard
+import PQSBImprove.Transaction.StreamingSigningSpend

@@ -2621,6 +2621,87 @@ the actual setup-check aborts. Native implementation correspondence, production
 RNG/setup/retry and solver-distribution interfaces, efficient simulation, authentic
 ledger state, concrete-hash security and quantum-query security remain explicit.
 
+## Public branch reduction, lazy-cache refinement and source setup
+
+P37 adds eleven independently authored extension modules. The fixed upstream pin
+and all prior proof sources remain unchanged.
+
+[`GuardedRawVerifier.program_bound`](PQSBImprove/Security/GuardedRawVerifier.lean)
+proves a **uniform 102 external SHA budget** without an expected-script premise.
+The public executable byte predicate selects one of two labeled outcomes:
+
+- Expected script: run the proved memoizer, preserving the original raw
+  acceptance/report result and complete chronological logical query log.
+- Different script: read only the two supplied bounded script inputs using
+  `ScriptCollisionProbe`; report a collision only when the inputs differ and their
+  actual responses agree. Oversized inputs reject. This branch executes no
+  arbitrary witness Script.
+
+`winning_of_accepted` proves that original reference acceptance implies one of
+these winning outcomes. Script size in the different branch follows from actual
+acceptance. `exceptional_collision` supplies two distinct equal-response inputs
+in the guarded program's own external log. The public program is an event-dominating
+reduction with a separate collision outcome; it does not equate that outcome with
+original verifier acceptance. No collision-finding algorithm or unqueried pair is
+assumed.
+
+Four modules connect public memoization to the actual physical SHA machinery:
+
+- `MemoizedState` proves a generic stateful caching refinement with explicit
+  invariant, stable successful reads and absorbing failure. `MemoizedDoubleHash`
+  discharges those interfaces for the actual factored SHA handler and compiler.
+  Failure flags agree on all paths; on good paths the complete original result,
+  logical log and every physical cache field agree. Failed return values need
+  not agree, so no unconditional failed-state equality is claimed.
+- `MemoizedHistory` proves exact query membership and first-access-prefix
+  preservation under first-miss filtering. This yields equivalence of raw
+  collision, causal prediction and their combined bad event. `bad_bound` charges
+  the original logical bad event using the memoizer's proved external budget in
+  the original uniform finite SHA-table experiment.
+- `MemoizedReceipts` transports those facts through the actual good lazy
+  execution and its recovered source, retaining the same original and external
+  receipts. It does not assume that arbitrary query deletion preserves prediction.
+
+**The final original numerical bound still uses 80068.** The new guarded program,
+state matching and history bounds must be composed with the complete generated
+pre/sign/post experiment. Whole-client memoization is proved; a local memoized
+suffix after an unchanged query prefix additionally needs a prefix-relative
+history result. Offered/idle branches, freshness and every collision/causal charge
+must remain in the final assembly. P37 introduces no numeric substitution into
+`GeneratedSoundness.original_bound`.
+
+The implementation path also advances:
+
+- [`StreamingNonceSearch`](PQSBImprove/Generator/StreamingNonceSearch.lean) stores
+  and reuses the actual SHA compression states for each sequence, copies them and
+  appends each locktime/ALL suffix, and executes the mutable prefilter loop.
+  `search_eq` preserves the complete return/state, including skipped checks,
+  positive-limit writes and natural exhaustion. `signing_eq` preserves the whole
+  source-visible signing execution, with its actual key, fields, left and wire.
+  [`StreamingSigningSpend.bytes_sound`](PQSBImprove/Transaction/StreamingSigningSpend.lean)
+  derives both raw verifier results from one successful streamed byte return;
+  `bytes_eq` also preserves every failure. Only the private compression cache is
+  projected out of the public result.
+- `SourceScriptScan` models the source byte scanner and `count_ops`, including
+  skipping pushed payloads; the fixed generated script's parsed count is 201.
+  `SourceSetupCheck` models ordered scalar-range, duplicate-commitment, sorted
+  signed-gap, parse and opcode-limit failures for the final tagged constructor.
+  Generated arithmetic discharges scalar bounds, every adjacent/wraparound gap,
+  the actual minimum gap and the width/spread precheck. Its successful source
+  script check is exactly commitment-pool injectivity; duplicate failure remains.
+- [`SourceSetupGuard`](PQSBImprove/Security/SourceSetupGuard.lean) identifies that
+  actual final constructor outcome with the existing generated guard.
+  `abort_le` transports the previously proved unconditioned setup collision
+  charge without renormalizing or retrying successful keys. The earlier plain
+  Lock constructor in `TagLock.generate` remains a distinct follow-on check.
+
+All eleven leaf modules passed kernel replay and peer review; source hashes and
+aggregate validation are in [P37](../verification/p37.json). Native
+Python/hashlib/struct/compiler/Core extraction and execution remain outside these
+mathematical refinements. OS RNG and setup-retry conditioning, solver report
+selection distribution, authentic ledger state, efficient complete reductions,
+concrete-hash assumptions and quantum-query security remain explicit.
+
 ## What was missing upstream and what is now proved
 
 Upstream `MultiPins113.lean`, in its `StackLayout` introduction, explicitly leaves
@@ -2658,8 +2739,8 @@ no unexpected logical axioms were used; it does not remove any of these premises
 | T3 | Key length, [PublicKey.lean](PQSBImprove/Encoding/PublicKey.lean), and [DecodeProofs.lean](PQSBImprove/Curve/DecodeProofs.lean) | P4 proves 33/65-byte envelope length. P6 proves exact in-range coordinate interpretation, compressed/full/hybrid decoder soundness and completeness, and nonzero curve-point construction. Universal correspondence to Core's C parser remains open; direct native-parser differential tests are finite evidence. |
 | T4 | Commitment loading and original occurrence indices | Loading is proved for arbitrary typed pools. P7 lifts the same depth transcript to unique `Fin 113` labels and authenticates openings/tags against their selected reference occurrences or exhibits collisions. Repeated commitment values are allowed. Only the older entry-model corollary needs value uniqueness. Python-generator correspondence remains T6. |
 | T5 | [Raw transaction soundness](PQSBImprove/Transaction/CountingSoundness.lean) and [resource bounds](PQSBImprove/Segwit/Resources.lean) | P7 composes canonical raw parsing, outpoint/amount/witness association, native P2WSH binding, concrete hashes/curve, all 33 ECV facts and indexed counting. Script, opcode, stack and element limits are proved for the fixed construction. Universal Core acceptance to reference execution is unproved, including flags and optimized native cryptography. Unsupported reference opcodes fail. P36 derives honest raw-spend acceptance from one successful finite signing-and-serialization endpoint for mutable search or host-rechecked solver reports, using exact returned fields/witness and actual UTXO binding. |
-| T6 | [Source generator](PQSBImprove/Generator/Refinement.lean), [key model](PQSBImprove/Generator/ReferenceKeys.lean), and [transaction candidate pass](PQSBImprove/Generator/TransactionSearch.lean) | P8 proves arbitrary-payload script refinement. P9 proves scalar-formula/DER and arrangement-cap properties. P11 proves source-shaped four-probe lookup completeness, assignment, first tag planning, digest-cache refinement and zero-key rejection, with finite pinned-source differential evidence. P12 closes optimized tag enumeration and lossless prefilter coverage, exact attempt support and bounded nonce-scan behavior. P13 proves exact capped arrangement counting and an inhabited source assignment family. P14 proves source-shaped mutable transaction writes and the exact returned search result, including limit and exhaustion behavior. P15 proves concrete streaming SHA compression/padding equivalence and the source-shaped copied-prefix/nonce-update digest path. P16 proves source-shaped DER/coordinate serialization and final witness assembly, including exact positions and cap behavior. P32 proves successful ordinary ECDSA signing, concrete HMAC-SHA256 RFC6979 finite-path semantics, and source Jacobian normalization/doubling/addition against the affine group law. P33 derives optimized generator tables, batch normalization and scalar loops through literal integer assignments, exact ordinary DER/key bytes and forward execution of all 33 checks from source candidates. P34 closes complete selection and conditional honest raw acceptance, and proves exact source DER/compressed-key/integer-verifier correspondence for 33-byte keys. P35 derives all source observations from actual successful nonce search, proves the failure-aware model.py.check wrapper and checked-width source transaction serialization, and connects both to raw acceptance. P36 composes source signing, checked solver-report ingress and exact final source serialization into one-success raw acceptance. Cached streaming-prefilter loop orchestration and the constructor setup-abort wrapper remain to be connected; native hashlib/cryptographic calls, unbounded RFC termination, Python extraction/runtime/compiler correspondence and universal Core refinement remain open. No upstream source is copied or modified. |
-| T7 | Concrete counting and classical security composition | Closed for the P32 original finite ideal-table experiment: `GeneratedSoundness.original_bound` connects actual accepted-and-fresh spending bytes to a fully numerical charge. Concrete curve/counting, shared SHA256d/component execution, generated setup, adaptive pre/post queries, exact offered/idle source events and complete public-program base events are composed. No residual probability bound or target-soundness premise remains. `GeneratedClientSoundness.randomized_bound` preserves this result for independently sampled public descriptors with support-wise budgets. The theorem does not establish concrete-hash random-oracle equivalence, native runtime refinement, arbitrary sessions/retries, efficient reduction implementations or quantum-query security. P33 adds a conservative nonvacuity certificate for the same event; it does not substitute the conditional 340-call cost for the global budget. See the P32/P33 sections for exact scope. |
+| T6 | [Source generator](PQSBImprove/Generator/Refinement.lean), [key model](PQSBImprove/Generator/ReferenceKeys.lean), and [transaction candidate pass](PQSBImprove/Generator/TransactionSearch.lean) | P8 proves arbitrary-payload script refinement. P9 proves scalar-formula/DER and arrangement-cap properties. P11 proves source-shaped four-probe lookup completeness, assignment, first tag planning, digest-cache refinement and zero-key rejection, with finite pinned-source differential evidence. P12 closes optimized tag enumeration and lossless prefilter coverage, exact attempt support and bounded nonce-scan behavior. P13 proves exact capped arrangement counting and an inhabited source assignment family. P14 proves source-shaped mutable transaction writes and the exact returned search result, including limit and exhaustion behavior. P15 proves concrete streaming SHA compression/padding equivalence and the source-shaped copied-prefix/nonce-update digest path. P16 proves source-shaped DER/coordinate serialization and final witness assembly, including exact positions and cap behavior. P32 proves successful ordinary ECDSA signing, concrete HMAC-SHA256 RFC6979 finite-path semantics, and source Jacobian normalization/doubling/addition against the affine group law. P33 derives optimized generator tables, batch normalization and scalar loops through literal integer assignments, exact ordinary DER/key bytes and forward execution of all 33 checks from source candidates. P34 closes complete selection and conditional honest raw acceptance, and proves exact source DER/compressed-key/integer-verifier correspondence for 33-byte keys. P35 derives all source observations from actual successful nonce search, proves the failure-aware model.py.check wrapper and checked-width source transaction serialization, and connects both to raw acceptance. P36 composes source signing, checked solver-report ingress and exact final source serialization into one-success raw acceptance. P37 connects the actual cached streaming-prefilter loop to the full source-visible signing result and serialized endpoint, and identifies final TagLock setup checks with the generated guard. The earlier plain Lock constructor check remains separate; native hashlib/cryptographic calls, unbounded RFC termination, Python extraction/runtime/compiler correspondence and universal Core refinement remain open. No upstream source is copied or modified. |
+| T7 | Concrete counting and classical security composition | Closed for the P32 original finite ideal-table experiment: `GeneratedSoundness.original_bound` connects actual accepted-and-fresh spending bytes to a fully numerical charge. Concrete curve/counting, shared SHA256d/component execution, generated setup, adaptive pre/post queries, exact offered/idle source events and complete public-program base events are composed. No residual probability bound or target-soundness premise remains. `GeneratedClientSoundness.randomized_bound` preserves this result for independently sampled public descriptors with support-wise budgets. The theorem does not establish concrete-hash random-oracle equivalence, native runtime refinement, arbitrary sessions/retries, efficient reduction implementations or quantum-query security. P33 adds a conservative nonvacuity certificate for the same event; it does not substitute the conditional 340-call cost for the global budget. P37 adds a uniform 102-query public reduction, concrete lazy-cache matching and whole-client logical/external causal-event equivalence; its complete original-game integration remains unfinished. See the P32/P33 and P37 sections for exact scope. |
 | T8 | Lean 4.36.0, imported environments, audits, and module replays | Trust remains in the kernel and its standard axioms `propext`, `Classical.choice`, and `Quot.sound`, along with the toolchain/artifacts used to check them. Individual `leanchecker` replays use imported environments; they are not a second independent kernel implementation or a fresh replay of every dependency. A Git pin fixes provenance, not correctness. |
 | T9 | Positional authentication and [generated keys](PQSBImprove/Generator/ReferenceKeys.lean) | The same actual values authenticate to selected occurrences or expose hash collisions. P8 proves the literal derivability-to-index reduction with explicit exceptions. P9 eliminates duplicate-secret exceptions for generated keys by scalar/DER injectivity. P10 bounds the literal nonderivable base-game event under faithful independent ideal tables. P32 supplies the original bounded classical ideal-table game connection. Concrete hash security, native execution and quantum queries remain separate. |
 | T10 | Concrete primes and group order in [Primality.lean](PQSBImprove/ECDSA/Primality.lean), [Field.lean](PQSBImprove/Curve/Field.lean), and [Cardinality.lean](PQSBImprove/Curve/Cardinality.lean) | Closed inside Lean: both coordinate/scalar primes, the generator order, whole curve-group cardinality, scalar module, and generator bijection are proved. No external primality, cofactor, order, or Hasse premise is used. Refinement of optimized native arithmetic remains T5/T6. |
@@ -2704,13 +2785,12 @@ Full external verification remains the acceptance criterion. Continue with:
    Core verifier and compiler/runtime paths. P33 proves optimized arithmetic
    through integer source assignments; algebraic and
    source-shaped Lean refinements do not establish execution of foreign source.
-2. Connect the copied streaming-SHA prefilter to the full mutable loop and the
-   source constructor setup-abort checks to the proved guard. P36 already derives
-   accepted raw bytes from one successful source or solver-host signing endpoint.
-   Keep native execution, all failures and unbounded termination explicit.
-   Separately transport memoized lazy-cache/collision/causal-event semantics and
-   compose the public 102 expected-script budget into the full probability game
-   before changing the original 80068 global bound.
+2. Connect the earlier plain Lock constructor to the final tagged setup checks;
+   P37 already connects streaming SHA search to the raw endpoint and final TagLock
+   abort to the unconditioned generated guard. Keep native execution and failure
+   semantics explicit. Compose the new uniform 102 public reduction and proved
+   lazy-cache/history interfaces through unchanged prefixes and all original
+   probability-game branches before changing the 80068 numerical bound.
 3. Production RNG and setup-abort/retry distributions, additional signing sessions
    or schedules, and efficient implementation of the finite simulators.
 4. Authentic ledger-state integration and quantum-query security. Concrete hash
