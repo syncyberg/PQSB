@@ -612,6 +612,24 @@ differing scripts keep their actual SHA-collision branch. See
 [the P33 scope](lean/README.md#source-integer-arithmetic-and-quantitative-certificates)
 and [verification record](verification/p33.json).
 
+P34 closes conditional honest raw-spend acceptance. The actual first-plan/cap
+builder, eight source candidate/item results and successful finite integer/RFC
+signing imply complete commitment selection, all 33 checks, native witness limits,
+and acceptance of the serialized one-input/one-output transaction by both
+`verifyConcrete` and `verifyGenerated`. Parsing, P2WSH binding and the signing
+context are derived from those bytes and the actual UTXO lookup. No verifier or
+parser success is assumed. Extracting all those observations directly from a
+returned complete nonce search is the next composition step.
+
+The source DER parser, compressed point decoder and integer ECDSA verifier also
+have exact Boolean correspondence to the reference byte backend for 33-byte keys.
+The source DER parser's wider syntax is reconciled through the actual scalar
+range guard. Query receipts now prove that all completion reads are already
+cached when opening hash types have derived ALL provenance; every literal call
+and cache field is preserved. Global query budgets remain unchanged. See
+[the P34 scope](lean/README.md#honest-raw-spends-and-source-byte-verification)
+and [verification record](verification/p34.json).
+
 ## Upstream gaps and what P0 closes
 
 This comparison is against the pinned commit, not every version of upstream.
@@ -646,9 +664,10 @@ concrete SHA256/RIPEMD160 with random tables.
   Python runtime, hashlib/HMAC, compiler and Bitcoin
   Core acceptance to these semantics remains open. Finite differential tests are
   evidence, not equivalence proofs. P33 proves optimized multiplication through
-  literal integer assignments, without identifying Python VM execution. Successful
-  reference signing is distinct from whole honest-witness acceptance and
-  unbounded-loop termination.
+  literal integer assignments, without identifying Python VM execution.
+  P34 derives complete honest raw-spend acceptance from successful source
+  observations. Full nonce-search integration and unbounded-loop termination
+  remain distinct obligations.
 - **Security scope:** the numerical theorem uses one signing session, one finite
   production-schedule prefix, ideal independent separated-cell offsets, and ideal
   independent SHA/RIPEMD tables. The event requires an accepted transaction with
