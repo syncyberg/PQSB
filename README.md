@@ -575,6 +575,14 @@ remain open, along with native refinement. See
 [the P30 scope](lean/README.md#generated-root-provenance-and-instrumented-base-bounds)
 and [verification record](verification/p30.json).
 
+P31 derives the actual offered acceptance split into a curve/window exception
+or the public decoder's base winning event. The idle branch uses only actual
+verifier-suffix collision safety and preserves the decoder cache. Exact sampling
+laws now carry both numeric base bounds into the original joint background,
+retaining the original public client and offer. Complete public-program event
+assembly remains open. See [the P31 scope](lean/README.md#actual-accepted-branches-and-original-sampling)
+and [verification record](verification/p31.json).
+
 ## Upstream gaps and what P0 closes
 
 This comparison is against the pinned commit, not every version of upstream.
