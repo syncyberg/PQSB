@@ -595,6 +595,23 @@ proofs. External Python/Core correspondence and quantum-query security remain op
 See [the exact theorem and scope](lean/README.md#original-accepted-spend-numerical-soundness)
 and [verification record](verification/p32.json).
 
+P33 derives the optimized source multiplication tables and loops from their
+construction, through exact integer modular assignments. All 960 generator-table
+points are proved valid and nonzero before the single batch inverse; the resulting
+64 rows and both scalar-window paths have proved group meaning. Successful
+ordinary signing now reaches exact DER/compressed bytes, and the eight source
+candidate tests imply all 33 checks in forward tail execution. Full commitment
+selection and foreign runtime correspondence remain separate.
+
+The final classical bound also has a kernel-checked nonvacuity example: level 55,
+`B=4,000,000`, `T=2^32` and `Qpre=Qpost=2^20` give probability below `2^-10`.
+This conservative example is not a practical security-bit claim. A separate exact
+script-cost proof gives 272 SHA calls, or 340 including the current report and
+completion, on the expected-script branch. The global bound still retains 80068;
+differing scripts keep their actual SHA-collision branch. See
+[the P33 scope](lean/README.md#source-integer-arithmetic-and-quantitative-certificates)
+and [verification record](verification/p33.json).
+
 ## Upstream gaps and what P0 closes
 
 This comparison is against the pinned commit, not every version of upstream.
@@ -611,7 +628,7 @@ and [Introspection scope](https://github.com/EspressoSystems/PQSB/blob/3580b1229
 | Symbolic depths and layout arithmetic did not give a primitive-execution refinement to the pool model. | P0/P1 connect selection, cleanup, and the first two checks to `tagPoolRunDepth`; P2 composes complete execution; P3 binds each gate opening and tag input to that same selection. | Proved for the fixed 113-commitment `AllBlCllllf / 422` construction inside Lean's stated interfaces. |
 | The Python PICK/ROLL model omitted the four-byte operand check used in our semantics. | A separate patch fixes the check; 22 cases have six baseline model/Core mismatches and zero after patching. | Regression evidence for these cases, not equivalence of the entire Python and Core interpreters. |
 | A proof of our modeled schedule needs a connection to generated script bytes. | P8 proves arbitrary-payload equivalence of an independent source-shaped generator and the verified script, with extracted symbolic Python checks. | Source extraction/runtime correspondence and Core-to-model simulation remain open; the universal Lean result is distinct from external evidence. |
-| The complete ECDSA blocks and concrete security composition remain disconnected. | P2–P6 connect selection, DER, BIP143, all 33 ECV facts, and concrete secp256k1. P7 adds raw transaction/UTXO/witness binding, concrete hashes, indexed provenance, curve fibers, and membership in the counted predicate. | P8 connects actual values to literal upstream HashChain verification/derivability and honest release, with explicit duplicate/collision exceptions. P14 instantiates `ForgerBound` and `Simulatable` and composes the independent-challenge bound. P15 derives observed signing laws and causal query witnesses. The shared-oracle production bound and Core/Python correspondence remain open. |
+| The complete ECDSA blocks and concrete security composition remain disconnected. | P2–P6 connect selection, DER, BIP143, all 33 ECV facts, and concrete secp256k1. P7 adds raw transaction/UTXO/witness binding, concrete hashes, indexed provenance, curve fibers, and membership in the counted predicate. | P8 connects actual values to literal upstream HashChain verification/derivability and honest release, with explicit duplicate/collision exceptions. P14 instantiates `ForgerBound` and `Simulatable` and composes the independent-challenge bound. P15 derives observed signing laws and causal query witnesses. P32 closes the original finite classical ideal-table composition. Native Core/Python correspondence and quantum-query security remain open. |
 | Concrete curve facts, implementation nonce distributions, uncapped retries, quantum queries, and other schedules need further treatment. | P5/P6 prove both primes, generator and group orders, and exact key decoding. P7 instantiates `CurveData`, the two/four reduced-x fiber bounds, threshold facts, and counting theorems. | Concrete curve/counting premises are closed inside Lean. Native implementation refinement and the remaining distributional/security obligations are open. |
 
 ## Remaining trust boundaries
@@ -626,10 +643,12 @@ concrete SHA256/RIPEMD160 with random tables.
 
 - **Implementation correspondence:** source-shaped generator/search/serialization
   and cryptographic formulas have Lean proofs. Universal refinement of the pinned
-  Python runtime, hashlib/HMAC, optimized multiplication, compiler and Bitcoin
+  Python runtime, hashlib/HMAC, compiler and Bitcoin
   Core acceptance to these semantics remains open. Finite differential tests are
-  evidence, not equivalence proofs. Successful reference signing is distinct from
-  whole honest-witness acceptance and unbounded-loop termination.
+  evidence, not equivalence proofs. P33 proves optimized multiplication through
+  literal integer assignments, without identifying Python VM execution. Successful
+  reference signing is distinct from whole honest-witness acceptance and
+  unbounded-loop termination.
 - **Security scope:** the numerical theorem uses one signing session, one finite
   production-schedule prefix, ideal independent separated-cell offsets, and ideal
   independent SHA/RIPEMD tables. The event requires an accepted transaction with
