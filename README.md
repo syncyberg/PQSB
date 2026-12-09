@@ -30,8 +30,9 @@ relicense upstream material. No new paper has been written in this project.
 ## How our work uses upstream
 
 Upstream supplies the construction, executable implementation, mathematical pool
-model, and abstract security framework. Our work adds a conditional implementation
-refinement and regression evidence on top of that fixed baseline. Reproducing an
+model, and abstract security framework. Our work adds reference-model refinements,
+a classical ideal-table soundness composition and regression evidence on top of
+that fixed baseline. Reproducing an
 upstream theorem is a validation result, not a theorem authored by this project.
 
 ```mermaid
@@ -583,6 +584,17 @@ retaining the original public client and offer. Complete public-program event
 assembly remains open. See [the P31 scope](lean/README.md#actual-accepted-branches-and-original-sampling)
 and [verification record](verification/p31.json).
 
+P32 closes the numerical soundness bound for the **original classical ideal-table
+experiment**. `GeneratedSoundness.original_bound` bounds actual accepted-and-fresh
+spending bytes, retaining generated setup, the finite production nonce prefix,
+all public queries and the single signing session. It has no residual event
+probability or caller-supplied soundness premise. Independent public-client
+randomization preserves the same bound. Ordinary successful RFC6979/ECDSA signing
+and the source Jacobian normalization/doubling/addition formulas receive separate reference
+proofs. External Python/Core correspondence and quantum-query security remain open.
+See [the exact theorem and scope](lean/README.md#original-accepted-spend-numerical-soundness)
+and [verification record](verification/p32.json).
+
 ## Upstream gaps and what P0 closes
 
 This comparison is against the pinned commit, not every version of upstream.
@@ -604,65 +616,41 @@ and [Introspection scope](https://github.com/EspressoSystems/PQSB/blob/3580b1229
 
 ## Remaining trust boundaries
 
-The result is **conditional refinement inside a defined semantics**. There is no
-proved implication yet from arbitrary Bitcoin Core acceptance to our `Eval`
-relation, or from structural script soundness to complete PQSB security.
+The current results have two distinct scopes. The deterministic raw-byte reference
+checker derives transaction/UTXO association, P2WSH binding, all 33 ECV checks,
+DER constraints, selected commitment occurrences and the upstream counting
+conclusion using concrete Lean hashes and secp256k1. P32 additionally proves a
+complete numerical accepted-and-fresh probability bound for the original
+**classical ideal-table** generated experiment. These statements do not identify
+concrete SHA256/RIPEMD160 with random tables.
 
-- **Model interfaces:** P0–P3 assume twenty-byte hash outputs and successful
-  verification implying a 33- or 65-byte key. P4 derives both properties from
-  `Backend.hash : Bool → Bytes → Fin 20 → UInt8` and the concrete parsing frontend.
-  P5 replaces arbitrary signature verification with BIP143 and ECDSA operations;
-  P6 supplies the concrete secp256k1 group and decoder. P7 supplies executable
-  SHA256/RIPEMD160 reference algorithms and derives transaction context from the
-  original bytes and selected UTXO. Snapshot authenticity, uniqueness, and
-  unspentness remain an external ledger boundary.
-  The earlier script theorems take 113 typed commitments and an arbitrary witness;
-  P7 takes reference openings and raw transaction/index/UTXO inputs; P9 constructs
-  those openings from proved separated-cell keys and canonical DER. Loading order
-  and the codec round trip are proved. The older entry-model corollary still
-  needs pool uniqueness.
-- **Implementation correspondence:** concrete Lean bytes, parsing, and execution
-  now support the entire fixed straight-line script, including its separators.
-  P8 proves the source-shaped Lean generator for arbitrary payloads. Its correspondence
-  to the extracted Python source/runtime, optimized native cryptographic implementations,
-  and Core-to-Lean execution remain open. Finite differential tests provide evidence, not a universal equivalence proof.
-- **Security composition:** P7 discharges concrete `CurveData` premises and binds
-  actual messages to the counted predicate. A cardinality bound with fixed
-  disclosure sets and alternative-hash tables is not a forgery probability for
-  adaptive transactions. P8 proves the value-to-index knowledge reduction with
-  explicit duplicate-secret and SHA256-collision cases, and exact fixed-query
-  probability identities. P10 proves a faithful heterogeneous base-game bound and adaptive digest-query
-  bounds for a fixed finite context family and prior disclosure sets. The shared
-  SHA256d/component-hash execution, production signer distribution, adaptive disclosure
-  and classical versus quantum security remain distinct obligations. P11 adds
-  exact source-shaped candidate/plan/cache results and a fixed-family two-layer
-  hash reduction. P12 adds exact fresh-table first-success laws, joint zero-key
-  fiber bounds and a lazy arbitrary-byte SHA reduction. P13 supplies the literal
-  guarded signing simulator; P14 proves its concrete
-  forger bound and heterogeneous independent-challenge composition. Connecting that
-  game to adaptive shared-SHA contexts and the deterministic production scan
-  remains open. P15 derives actual prequery/first-success residual laws and a
-  query-limited rejection coupling, and replaces unqueried representative
-  collisions with actual raw query events. P16 adds exact first-block prefix
-  locality, all-mode component selectors, actual generated-pool locality and
-  public fixed-schedule signing simulation. P17 supplies accepted-prefix counting,
-  generated source locality, public shared-byte base reductions and successful
-  prequery/cache-refresh bounds. Their full-game composition is still required.
-- **Verification tools:** Lean's kernel, its standard logical axioms, imported
-  environments, and the external checking/build tools remain part of the trust
-  boundary. An axiom audit does not discharge theorem hypotheses.
+- **Implementation correspondence:** source-shaped generator/search/serialization
+  and cryptographic formulas have Lean proofs. Universal refinement of the pinned
+  Python runtime, hashlib/HMAC, optimized multiplication, compiler and Bitcoin
+  Core acceptance to these semantics remains open. Finite differential tests are
+  evidence, not equivalence proofs. Successful reference signing is distinct from
+  whole honest-witness acceptance and unbounded-loop termination.
+- **Security scope:** the numerical theorem uses one signing session, one finite
+  production-schedule prefix, ideal independent separated-cell offsets, and ideal
+  independent SHA/RIPEMD tables. The event requires an accepted transaction with
+  distinct input outpoints and a prepared BIP143 context different from the
+  released context, when one exists. It is not a theorem for every accepted spend,
+  real RNG/setup-abort conditioning, arbitrary retry protocols, efficient simulation
+  or quantum oracle queries.
+- **Ledger:** the UTXO snapshot is an explicit input. Its authenticity, uniqueness,
+  unspentness and chain provenance, as well as remaining transaction/block-wide
+  validity checks, are not established by this local spending checker.
+- **Verification tools:** Lean's kernel, `propext`, `Classical.choice`, `Quot.sound`,
+  imported environments and the checking toolchain remain trusted. Individual
+  `leanchecker` replays use imported environments; they are neither a second kernel
+  implementation nor fresh replays of every dependency. Axiom audits do not prove
+  theorem hypotheses.
 
-The [detailed trust register](lean/README.md#trust-register) identifies the relevant
-definitions and the work required to close each boundary. The raw-byte reference
-checker now connects transaction parsing, UTXO association, P2WSH binding,
-positional authentication, DER bounds, BIP143, concrete cryptographic operations,
-and all 33 ECV conclusions to upstream counting.
-**Complete protocol soundness is still open:** external implementation refinement
-and security composition remain. No new logical axiom or
-assumed verifier-soundness theorem was introduced. Lean's kernel TCB is unchanged;
-P7 removes caller-supplied hash/context interfaces; P9 supplies generated reference
-keys, removes duplicate-secret exceptions, and connects the executable source-shaped
-cap to the exact count. The complete security reduction remains open.
+The [trust register](lean/README.md#trust-register) gives the detailed interfaces.
+**Full external protocol verification remains open.** P32 closes the original
+classical model's probability composition; it does not close native implementation,
+ledger or quantum-security boundaries. No target soundness premise, new logical
+axiom, `sorry`, `native_decide` or disabled kernel check was introduced.
 
 ## Reproduce
 
