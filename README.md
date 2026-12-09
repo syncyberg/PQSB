@@ -44,6 +44,10 @@ Their history, authorship, and license remain with the upstream repository.
 See its [license and exclusions](https://github.com/EspressoSystems/PQSB/blob/3580b122962cca4089b92ae11cbd0ab1791682c5/LICENSE); this repository does not
 relicense upstream material. No new paper has been written in this project.
 
+All project-authored plans and documentation must be written entirely in English,
+including local development plans, research notes, reviews, progress records,
+and public documentation. Private notes remain excluded from the public Git tree.
+
 ## How our work uses upstream
 
 Upstream supplies the construction, executable implementation, mathematical pool
